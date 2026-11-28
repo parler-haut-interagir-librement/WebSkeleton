@@ -10,7 +10,7 @@ built on [WebSymfony](https://github.com/parler-haut-interagir-librement/WebSymf
 
 ## Unreleased
 
-The next version is 8.2.0-RC4.
+The next version is 8.2.0.
 
 ### Added
 
@@ -23,9 +23,16 @@ The next version is 8.2.0-RC4.
 
 ### Changed
 
+- Symfony 8.2.0, its stable release, instead of its release candidate: the Symfony components required at `^8.2`, kept
+  on 8.2 by `extra.symfony.require`.
 - The alerts of `phil/error-tracking-bundle` go through the command bus as an `AlertErrorGroup` message, handled at once
   until a transport is routed in `config/packages/messenger.yaml`, instead of being sent in the request outside
   Messenger.
+
+### Removed
+
+- The `when@test` block of `config/packages/security.yaml` and its lowest work factors of the password hashers: from
+  Symfony 8.2, the test environment uses them by itself.
 
 ## [8.2.0-RC3] - 2026-11-26
 
