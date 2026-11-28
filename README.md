@@ -103,7 +103,7 @@ With the Symfony binary, set the same variable in `.env.local`, with the host of
 ## Stack 🔗
 
 * [PHP 8.5](https://www.php.net/releases/8.5/en.php)
-* [Symfony 8.2](https://symfony.com/8), from its release candidate, with [Messenger](https://symfony.com/doc/current/messenger.html)
+* [Symfony 8.2](https://symfony.com/8), with [Messenger](https://symfony.com/doc/current/messenger.html)
   carrying the commands and queries
 * [Doctrine ORM 3 (DBAL 4)](https://www.doctrine-project.org), on SQLite, PostgreSQL or MySQL
 * [Symfony Security](https://symfony.com/doc/current/security.html) for the member accounts, and

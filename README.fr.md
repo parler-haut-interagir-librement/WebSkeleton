@@ -106,7 +106,7 @@ Avec le binaire Symfony, mettez la même variable dans `.env.local`, avec l'hôt
 ## Pile technologique 🔗
 
 * [PHP 8.5](https://www.php.net/releases/8.5/fr.php)
-* [Symfony 8.2](https://symfony.com/8), depuis sa version candidate, avec [Messenger](https://symfony.com/doc/current/messenger.html)
+* [Symfony 8.2](https://symfony.com/8), avec [Messenger](https://symfony.com/doc/current/messenger.html)
   pour les commandes et les requêtes
 * [Doctrine ORM 3 (DBAL 4)](https://www.doctrine-project.org), sur SQLite, PostgreSQL ou MySQL
 * [Symfony Security](https://symfony.com/doc/current/security.html) pour les comptes de membres, et
