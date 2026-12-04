@@ -7,14 +7,18 @@ namespace App\Tests\Integration\Shared\Infrastructure\Persistence\Doctrine;
 use App\Account\Infrastructure\Persistence\Doctrine\Entity\User;
 use Doctrine\Bundle\DoctrineBundle\Mapping\MappingDriver;
 use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\Mapping\ClassMetadata;
 use Doctrine\ORM\Mapping\Driver\AttributeDriver;
 use Doctrine\ORM\Mapping\Entity;
 use Doctrine\ORM\Mapping\MappedSuperclass;
 use Doctrine\Persistence\Mapping\Driver\MappingDriverChain;
+use FilesystemIterator;
 use PHPUnit\Framework\Attributes\CoversNothing;
+use RecursiveDirectoryIterator;
+use RecursiveIteratorIterator;
 use ReflectionClass;
+use SplFileInfo;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
-use Symfony\Component\Finder\Finder;
 
 /**
  * The entities of src/ reach Doctrine by the container scan (auto_discover_entities in config/packages/doctrine.yaml),
@@ -50,7 +54,7 @@ final class EntityDiscoveryTest extends KernelTestCase
 
         $mapped = array_values(array_filter(
             array_map(
-                static fn ($metadata): string => $metadata->getName(),
+                static fn (ClassMetadata $metadata): string => $metadata->getName(),
                 $entityManager->getMetadataFactory()->getAllMetadata(),
             ),
             static fn (string $class): bool => str_starts_with($class, 'App\\'),
@@ -86,9 +90,15 @@ final class EntityDiscoveryTest extends KernelTestCase
         $projectDir = self::getContainer()->getParameter('kernel.project_dir');
         self::assertIsString($projectDir);
 
+        $src = $projectDir.'/src/';
         $entities = [];
-        foreach (new Finder()->files()->in($projectDir.'/src')->name('*.php') as $file) {
-            $class = 'App\\'.str_replace('/', '\\', substr($file->getRelativePathname(), 0, -4));
+        /** @var SplFileInfo $file */
+        foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($src, FilesystemIterator::SKIP_DOTS)) as $file) {
+            if ('php' !== $file->getExtension()) {
+                continue;
+            }
+
+            $class = 'App\\'.str_replace('/', '\\', substr($file->getPathname(), \strlen($src), -4));
             if (!class_exists($class)) {
                 continue;
             }

@@ -15,17 +15,30 @@ built on [WebSymfony](https://github.com/parler-haut-interagir-librement/WebSymf
 - `EntityDiscoveryTest`, in the integration suite: no namespace of `App` is mapped by hand, the entities of `src/` are
   read from their attributes, and every class of `src/` that carries `#[ORM\Entity]` or `#[ORM\MappedSuperclass]` is
   mapped.
+- `doc/workers.md` and its French mirror: the time limits of the outbound calls, HTTP and SMTP; a transport and a worker
+  for the slow messages, the alerts of `phil/error-tracking-bundle` first; the options of `messenger:consume`; and
+  `--concurrency`, its probe by bus, transport and class of message, what each restart costs, and why it suits slow
+  handlers only.
+- `MAILER_FROM`, the sender of every message that names none: `framework.mailer.headers.From` in
+  `config/packages/mailer.yaml`, `noreply@example.com` in `.env`, a step of "Before going live" in the README, and a
+  test that a message without sender goes out from it while a message that names its own keeps it.
+- `symfony/mime` as a development requirement, for that test: the template already installs it with `symfony/mailer`.
 
 ### Changed
 
 - Doctrine finds the entities of `src/` by the container scan, `auto_discover_entities: true` next to `auto_mapping`
   in `config/packages/doctrine.yaml` (DoctrineBundle 3.4, Symfony 8.2): the mapping of each context is removed, and a
   new context adds no Doctrine configuration for its entities. `auto_mapping` keeps the entities of the bundles.
+- Mailpit is reached with `smtp://mailer:1025?timeout=10` in `compose.override.yaml`, and `.env` and the step of the
+  mail in "Before going live" show an SMTP DSN with `?timeout=10` (Symfony 8.2): a server that stops answering holds the
+  request, or the FrankenPHP worker, 10 s instead of PHP's `default_socket_timeout` of 60 s.
 
 ### Removed
 
 - The exclusion of `src/*/Infrastructure/Persistence/Doctrine/Entity/` from the services in `config/services.yaml`: the
   scan keeps the entities out of the services by itself, and the exclusion would hide them from the discovery.
+- The `MESSENGER_TRANSPORT_DSN` block of `.env`, which no transport read: `doc/workers.md` adds it back with the first
+  transport.
 
 ## [8.2.0] - 2026-11-29
 

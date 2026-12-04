@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c5744c6e6d4ed0d79194d81e70f54bfce30c8457358e9f9cadcdc5b102523cba -->
+<!-- phil-dev source-sha256=6bf422439592b68f3b5a2d51f863eae76176a036cdb1791e0c534aa703af9444 -->
 # Identifiants et DDD Maker
 
 WebSkeleton est organisé par contexte délimité, `src/<Context>/{Domain,Application,Infrastructure}`, sur
