@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=44cb5f41ee0ba5e61d57a54da3c42c7c480e81a46265d7f0ab55eb0737f67bf1 -->
+<!-- phil-dev source-sha256=2227b30a5ef44017856d283316e64c230d2332340c7757fabdb4ebe65c69f91b -->
 # WebSkeleton 🦴
 
 [![Latest Version](https://img.shields.io/packagist/v/phil/webskeleton.svg?style=flat-square)](https://packagist.org/packages/phil/webskeleton)
@@ -253,8 +253,9 @@ de Symfony, lié au port dans [services.yaml](config/services.yaml) ;
 d'accueil appelle par un contrôleur Stimulus.
 
 Le bus de commandes s'exécute dans une transaction Doctrine, le bus de requêtes non ; les deux sont synchrones tant
-qu'aucun message n'est routé vers un transport dans [messenger.yaml](config/packages/messenger.yaml). Les messages
-portent des identifiants, jamais des objets entiers.
+qu'aucun message n'est routé vers un transport dans [messenger.yaml](config/packages/messenger.yaml), avec un worker
+qui le consomme : voir [doc/fr/workers.md](doc/fr/workers.md). Les messages portent des identifiants, jamais des objets
+entiers.
 
 Le contexte `Account` montre les identifiants de `phil/ddd-bundle` : [AccountId](src/Account/Domain/AccountId.php) est un
 UUIDv7 de sa propre classe, enregistré par son type DBAL [AccountIdType](src/Account/Infrastructure/Persistence/Doctrine/Type/AccountIdType.php),
@@ -279,9 +280,10 @@ ensuite :
 3. **Les routes** : rien à ajouter non plus : [routes.yaml](config/routes.yaml) trouve les contrôleurs de chaque contexte
    dans `Infrastructure/Http/Controller` (sous le préfixe de langue), `Infrastructure/Http/Api` (sous `/api`) et
    `Infrastructure/Http/Root`.
-4. **Le mapping Doctrine** : un mapping `Catalog` dans [doctrine.yaml](config/packages/doctrine.yaml), sur
-   `src/Catalog/Infrastructure/Persistence/Doctrine/Entity`, comme celui de `Text`, et le type DBAL de chacun de ses
-   identifiants sous `doctrine.dbal.types`, comme `account_id`.
+4. **Doctrine** : aucun mapping pour les entités, que le scan du conteneur trouve où qu'elles soient
+   (`auto_discover_entities` dans [doctrine.yaml](config/packages/doctrine.yaml)) ; seulement le type DBAL de chacun de
+   ses identifiants, sous `doctrine.dbal.types`, comme `account_id`. N'excluez jamais le dossier des entités dans
+   [services.yaml](config/services.yaml) : l'exclusion les cacherait aussi à Doctrine.
 5. **Deptrac** : `'Catalog'` ajouté à `$contexts` dans `phil-dev.php`, ce qui lui donne ses trois couches et les deux
    sortes de règles.
 
@@ -362,8 +364,12 @@ Le gabarit ne commence avec rien qui affirme ce que personne n'a vérifié. Avan
    `bin/console phil:legal-notices:check` signale ce qui manque à un texte.
 3. **La déclaration d'accessibilité** : écrivez sa première version une fois le site évalué ; d'ici là, sa page
    répond 404 et le pied de page n'y renvoie pas.
-4. **Le formulaire de contact** : remplacez l'expéditeur et le destinataire d'exemple dans
-   [phil_contact_form.yaml](config/packages/phil_contact_form.yaml) et réglez `MAILER_DSN`.
+4. **Le courriel** : remplacez l'expéditeur et le destinataire d'exemple dans
+   [phil_contact_form.yaml](config/packages/phil_contact_form.yaml) ; réglez `MAILER_FROM`, l'expéditeur de chaque
+   message qui n'en nomme pas, à une adresse du domaine du site ; réglez `MAILER_DSN` au serveur SMTP avec un délai,
+   comme `smtp://user:password@smtp.example.com:587?timeout=10` : sans lui, un serveur qui ne répond plus tient la
+   requête, ou le worker de FrankenPHP, pendant le `default_socket_timeout` de PHP, 60 s (voir
+   [doc/fr/workers.md](doc/fr/workers.md)).
 5. **`security.txt`** : remplacez le contact dans [phil_well_known.yaml](config/packages/phil_well_known.yaml) et
    repoussez sa date d'expiration, d'au plus un an.
 6. **Plusieurs serveurs** : donnez au verrou (`LOCK_DSN`), à `cache.app` et à `cache.circuits` un stockage que tous
@@ -382,7 +388,8 @@ Le gabarit ne commence avec rien qui affirme ce que personne n'a vérifié. Avan
    `symfony/notifier` : sans lui, chaque alerte est un avertissement dans le journal. Acheminez
    `Phil\ErrorTrackingBundle\Application\Message\AlertErrorGroup` vers un transport asynchrone dans
    [messenger.yaml](config/packages/messenger.yaml), avec un worker, pour qu'un clavardage lent ne ralentisse jamais la
-   page qui a échoué.
+   page qui a échoué : [doc/fr/workers.md](doc/fr/workers.md) donne le transport, le worker et les options de
+   `messenger:consume`.
 10. **Les moniteurs** : pointez le moniteur de disponibilité sur `/_health/ready`, qui répond `503` tant qu'un contrôle
     est en panne, et réglez `HEALTH_TOKEN` à une longue chaîne aléatoire pour ceux qui lisent `/_health/details`.
     Déclarez chaque tâche planifiée sous `heartbeats.tasks` de [phil_monitoring.yaml](config/packages/phil_monitoring.yaml),

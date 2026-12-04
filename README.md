@@ -247,7 +247,8 @@ port in [services.yaml](config/services.yaml); [SlugifyAction](src/Text/Infrastr
 the bus and answers JSON, which the home page calls through a Stimulus controller.
 
 The command bus runs in a Doctrine transaction, the query bus does not; both are synchronous until a message is routed
-to a transport in [messenger.yaml](config/packages/messenger.yaml). Messages carry identifiers, never whole objects.
+to a transport in [messenger.yaml](config/packages/messenger.yaml), with a worker that consumes it: see
+[doc/workers.md](doc/workers.md). Messages carry identifiers, never whole objects.
 
 The context `Account` shows the identifiers of `phil/ddd-bundle`: [AccountId](src/Account/Domain/AccountId.php) is a
 UUIDv7 of its own class, stored by its DBAL type [AccountIdType](src/Account/Infrastructure/Persistence/Doctrine/Type/AccountIdType.php)
@@ -270,9 +271,10 @@ For a context named `Catalog`, `bin/console make:ddd:context Catalog` writes the
 3. **The routes**: nothing to add either: [routes.yaml](config/routes.yaml) finds the controllers of every context in
    `Infrastructure/Http/Controller` (under the language prefix), `Infrastructure/Http/Api` (under `/api`) and
    `Infrastructure/Http/Root`.
-4. **The Doctrine mapping**: a `Catalog` mapping in [doctrine.yaml](config/packages/doctrine.yaml), on
-   `src/Catalog/Infrastructure/Persistence/Doctrine/Entity`, like the `Text` one, and the DBAL type of each of its
-   identifiers under `doctrine.dbal.types`, like `account_id`.
+4. **Doctrine**: no mapping for the entities, which the container scan finds wherever they lie
+   (`auto_discover_entities` in [doctrine.yaml](config/packages/doctrine.yaml)); only the DBAL type of each of its
+   identifiers, under `doctrine.dbal.types`, like `account_id`. Never exclude the folder of the entities in
+   [services.yaml](config/services.yaml): the exclusion would hide them from Doctrine too.
 5. **Deptrac**: `'Catalog'` added to `$contexts` in `phil-dev.php`, which gives it its three layers and both kinds of
    rules.
 
@@ -350,8 +352,11 @@ The template starts with nothing that claims what no one has checked. Before a s
    `bin/console phil:legal-notices:check` reports what a body lacks.
 3. **The accessibility statement**: write its first version once the site is evaluated; until then its page answers
    404 and the footer does not link to it.
-4. **The contact form**: replace the example sender and recipient in
-   [phil_contact_form.yaml](config/packages/phil_contact_form.yaml) and set `MAILER_DSN`.
+4. **The mail**: replace the example sender and recipient in
+   [phil_contact_form.yaml](config/packages/phil_contact_form.yaml); set `MAILER_FROM`, the sender of every message
+   that names none, to an address of the site's own domain; set `MAILER_DSN` to the SMTP server with a time limit,
+   such as `smtp://user:password@smtp.example.com:587?timeout=10`: without it, a server that stops answering holds
+   the request, or the FrankenPHP worker, for PHP's `default_socket_timeout` of 60 s (see [doc/workers.md](doc/workers.md)).
 5. **`security.txt`**: replace the contact in [phil_well_known.yaml](config/packages/phil_well_known.yaml) and push its
    expiry date back, at most a year ahead.
 6. **Several servers**: give the lock (`LOCK_DSN`), `cache.app` and `cache.circuits` a store every server shares, and
@@ -368,7 +373,8 @@ The template starts with nothing that claims what no one has checked. Before a s
    `bin/console phil:error-tracking:purge` from cron, and give the alerts a destination, a chatter transport of
    `symfony/notifier`: without one, each alert is a warning in the log. Route
    `Phil\ErrorTrackingBundle\Application\Message\AlertErrorGroup` to an asynchronous transport in
-   [messenger.yaml](config/packages/messenger.yaml), with a worker, so that a slow chat never slows the page that failed.
+   [messenger.yaml](config/packages/messenger.yaml), with a worker, so that a slow chat never slows the page that failed:
+   [doc/workers.md](doc/workers.md) gives the transport, the worker and the options of `messenger:consume`.
 10. **The monitors**: point the uptime monitor at `/_health/ready`, which answers `503` while a check is down, and set
     `HEALTH_TOKEN` to a long random string for those that read `/_health/details`. Declare each scheduled task under
     `heartbeats.tasks` of [phil_monitoring.yaml](config/packages/phil_monitoring.yaml), have it beat with

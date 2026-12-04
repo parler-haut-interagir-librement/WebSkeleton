@@ -34,14 +34,14 @@ services:
 
     # src/<Context>/{Domain,Application,Infrastructure}, and src/Shared for what every context uses. In each context,
     # the domain holds plain PHP objects, never services; the application and the infrastructure are services, except
-    # the commands and queries, which are messages, the views they answer, the Doctrine entities and the data of the
-    # forms.
+    # the commands and queries, which are messages, the views they answer and the data of the forms. The Doctrine
+    # entities are not excluded here: the scan keeps them out of the services by itself and hands them to Doctrine
+    # (auto_discover_entities in doctrine.yaml); an exclusion would hide them from Doctrine too.
     App\:
         resource: '../src/'
         exclude:
             - '../src/*/Domain/'
             - '../src/*/Application/**/{*Query,*Command,*View}.php'
-            - '../src/*/Infrastructure/Persistence/Doctrine/Entity/'
             - '../src/*/Infrastructure/Form/*Data.php'
             - '../src/Kernel.php'
 

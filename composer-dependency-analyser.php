@@ -37,7 +37,6 @@ return new Configuration()
         'symfony/flex',
         'symfony/intl',
         'symfony/lock',
-        'symfony/mailer',
         'symfony/messenger',
         'symfony/monolog-bundle',
         'symfony/rate-limiter',
@@ -59,5 +58,8 @@ return new Configuration()
     // clock is the service the circuits and the feature flags measure time on.
     ->ignoreErrorsOnPackages(['phil/circuit-breaker-bundle', 'symfony/http-client'], [ErrorType::PROD_DEPENDENCY_ONLY_IN_DEV])
     ->ignoreErrorsOnPackage('symfony/clock', [ErrorType::UNUSED_DEPENDENCY])
+    // The mailer is declared in the configuration and sends through phil/contact-form-bundle; only the test of the
+    // sender of the site reaches it.
+    ->ignoreErrorsOnPackage('symfony/mailer', [ErrorType::PROD_DEPENDENCY_ONLY_IN_DEV])
     // Required by Symfony and its components, which the analysis does not follow.
     ->ignoreErrorsOnExtensions(['ext-ctype', 'ext-iconv', 'ext-simplexml', 'ext-xml'], [ErrorType::UNUSED_DEPENDENCY]);

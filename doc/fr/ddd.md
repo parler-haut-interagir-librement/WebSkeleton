@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c5744c6e6d4ed0d79194d81e70f54bfce30c8457358e9f9cadcdc5b102523cba -->
+<!-- phil-dev source-sha256=6bf422439592b68f3b5a2d51f863eae76176a036cdb1791e0c534aa703af9444 -->
 # Identifiants et DDD Maker
 
 WebSkeleton est organisé par contexte délimité, `src/<Context>/{Domain,Application,Infrastructure}`, sur
@@ -170,7 +170,10 @@ src/Catalog/
 
 Les services, les routes et les bus n'ont besoin de rien de plus : [services.yaml](../../config/services.yaml) charge
 `src/`, écarte chaque `Domain/` ainsi que les commandes, les requêtes et les vues de chaque `Application/`, et le
-bundle étiquette chaque gestionnaire sur son bus. Ce qui reste est de la configuration, en YAML :
+bundle étiquette chaque gestionnaire sur son bus. Les entités non plus : Doctrine lit à partir de ses attributs chaque
+classe de `src/` qui porte `#[ORM\Entity]`, trouvée par le scan du conteneur (`auto_discover_entities` dans
+[doctrine.yaml](../../config/packages/doctrine.yaml)), sans mapping par contexte. Ce qui reste est de la
+configuration, en YAML :
 
 1. **Le type DBAL.** La commande affiche la ligne pour un `config/packages/doctrine.php` ; ce gabarit configure
    Doctrine en YAML, donc le type va dans [doctrine.yaml](../../config/packages/doctrine.yaml) :
@@ -182,24 +185,11 @@ bundle étiquette chaque gestionnaire sur son bus. Ce qui reste est de la config
                product_id: App\Catalog\Infrastructure\Persistence\Doctrine\Type\ProductIdType
    ```
 
-2. **Le mapping Doctrine**, une fois que le contexte a des entités, dans le même fichier, comme celui de `Account` :
-
-   ```yaml
-   doctrine:
-       orm:
-           mappings:
-               Catalog:
-                   type: attribute
-                   is_bundle: false
-                   dir: '%kernel.project_dir%/src/Catalog/Infrastructure/Persistence/Doctrine/Entity'
-                   prefix: 'App\Catalog\Infrastructure\Persistence\Doctrine\Entity'
-   ```
-
-3. **Deptrac** : `'Catalog'` ajouté à `$contexts` dans [phil-dev.php](../../phil-dev.php), ce qui donne au contexte ses
+2. **Deptrac** : `'Catalog'` ajouté à `$contexts` dans [phil-dev.php](../../phil-dev.php), ce qui donne au contexte ses
    trois couches et leurs règles ; `castor lint:architecture` les vérifie.
-4. **Les ports** : chaque interface du domaine ou de l'application reçoit son alias vers son adaptateur dans
+3. **Les ports** : chaque interface du domaine ou de l'application reçoit son alias vers son adaptateur dans
    [services.yaml](../../config/services.yaml), à côté de `AccountViews`.
-5. **La requête** : `make:ddd:query` écrit `@implements Query<null>` et un gestionnaire qui retourne `null` ; les deux
+4. **La requête** : `make:ddd:query` écrit `@implements Query<null>` et un gestionnaire qui retourne `null` ; les deux
    prennent le type de la réponse, comme `ShowAccountQuery` prend `AccountView|null`.
 
 Chaque fichier PHP écrit passe PHPStan à son niveau maximal et le style de code du gabarit tel quel. Le seuil de
