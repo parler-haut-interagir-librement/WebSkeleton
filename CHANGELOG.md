@@ -40,6 +40,11 @@ built on [WebSymfony](https://github.com/parler-haut-interagir-librement/WebSymf
 - The `MESSENGER_TRANSPORT_DSN` block of `.env`, which no transport read: `doc/workers.md` adds it back with the first
   transport.
 
+### Fixed
+
+- Rector: PHPStan is held at 2.3.x in `vendor-bin/rector`, because PHPStan 2.4.0 crashes Rector 2.9.2
+  (`array_values(null)` in `PhpDocNodeResolver`, on type aliases).
+
 ## [8.2.0] - 2026-11-29
 
 ### Added
