@@ -8,25 +8,11 @@ doctrine:
             account_id: App\Account\Infrastructure\Persistence\Doctrine\Type\AccountIdType
     orm:
         naming_strategy: doctrine.orm.naming_strategy.underscore_number_aware
+        # The entities of src/ are found by the container scan: every class with #[Entity] or #[MappedSuperclass],
+        # wherever it lies, is mapped from its attributes, so a new context adds no mapping here. auto_mapping keeps the
+        # entities of the bundles.
+        auto_discover_entities: true
         auto_mapping: true
-        # One mapping per context, for the entities of its infrastructure: Doctrine maps them, the domain never
-        # sees them. A new context adds its own mapping here.
-        mappings:
-            Account:
-                type: attribute
-                is_bundle: false
-                dir: '%kernel.project_dir%/src/Account/Infrastructure/Persistence/Doctrine/Entity'
-                prefix: 'App\Account\Infrastructure\Persistence\Doctrine\Entity'
-            Shared:
-                type: attribute
-                is_bundle: false
-                dir: '%kernel.project_dir%/src/Shared/Infrastructure/Persistence/Doctrine/Entity'
-                prefix: 'App\Shared\Infrastructure\Persistence\Doctrine\Entity'
-            Text:
-                type: attribute
-                is_bundle: false
-                dir: '%kernel.project_dir%/src/Text/Infrastructure/Persistence/Doctrine/Entity'
-                prefix: 'App\Text\Infrastructure\Persistence\Doctrine\Entity'
 
 when@test:
     doctrine:

@@ -21,8 +21,8 @@ what every context uses; Deptrac checks the layers inside each context and that 
 - `Domain`: value objects and ports, plain PHP, never services; they throw the `InvalidValue` of `phil/ddd-bundle`.
 - `Application`: commands, queries and their handlers, on the buses of `phil/ddd-bundle`.
 - `Infrastructure`: controllers (`Http/Controller` under the language prefix, `Http/Api` under `/api`, `Http/Root`
-  at the root, found in every context by `config/routes.yaml`), adapters of the ports, Doctrine entities (one mapping
-  per context in `config/packages/doctrine.yaml`).
+  at the root, found in every context by `config/routes.yaml`), adapters of the ports, Doctrine entities (found by the
+  container scan, `auto_discover_entities` in `config/packages/doctrine.yaml`: no mapping per context).
 - `src/Shared/Infrastructure`: the controllers of the site pages, the dashboard of the administration, the menu, the
   sitemap provider, Twig; `src/Account`: the member accounts, their pages, their CRUD controller and their module for
   `phil/privacy-bundle`; `src/Text`: the example context, a slug through the three layers.

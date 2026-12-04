@@ -8,6 +8,25 @@ built on [WebSymfony](https://github.com/parler-haut-interagir-librement/WebSymf
 [MicroSymfony](https://github.com/parler-haut-interagir-librement/MicroSymfony), which follows
 [strangebuzz/MicroSymfony](https://github.com/strangebuzz/MicroSymfony).
 
+## [Unreleased]
+
+### Added
+
+- `EntityDiscoveryTest`, in the integration suite: no namespace of `App` is mapped by hand, the entities of `src/` are
+  read from their attributes, and every class of `src/` that carries `#[ORM\Entity]` or `#[ORM\MappedSuperclass]` is
+  mapped.
+
+### Changed
+
+- Doctrine finds the entities of `src/` by the container scan, `auto_discover_entities: true` next to `auto_mapping`
+  in `config/packages/doctrine.yaml` (DoctrineBundle 3.4, Symfony 8.2): the mapping of each context is removed, and a
+  new context adds no Doctrine configuration for its entities. `auto_mapping` keeps the entities of the bundles.
+
+### Removed
+
+- The exclusion of `src/*/Infrastructure/Persistence/Doctrine/Entity/` from the services in `config/services.yaml`: the
+  scan keeps the entities out of the services by itself, and the exclusion would hide them from the discovery.
+
 ## [8.2.0] - 2026-11-29
 
 ### Added

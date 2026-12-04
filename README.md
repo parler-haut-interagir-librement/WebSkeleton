@@ -270,9 +270,10 @@ For a context named `Catalog`, `bin/console make:ddd:context Catalog` writes the
 3. **The routes**: nothing to add either: [routes.yaml](config/routes.yaml) finds the controllers of every context in
    `Infrastructure/Http/Controller` (under the language prefix), `Infrastructure/Http/Api` (under `/api`) and
    `Infrastructure/Http/Root`.
-4. **The Doctrine mapping**: a `Catalog` mapping in [doctrine.yaml](config/packages/doctrine.yaml), on
-   `src/Catalog/Infrastructure/Persistence/Doctrine/Entity`, like the `Text` one, and the DBAL type of each of its
-   identifiers under `doctrine.dbal.types`, like `account_id`.
+4. **Doctrine**: no mapping for the entities, which the container scan finds wherever they lie
+   (`auto_discover_entities` in [doctrine.yaml](config/packages/doctrine.yaml)); only the DBAL type of each of its
+   identifiers, under `doctrine.dbal.types`, like `account_id`. Never exclude the folder of the entities in
+   [services.yaml](config/services.yaml): the exclusion would hide them from Doctrine too.
 5. **Deptrac**: `'Catalog'` added to `$contexts` in `phil-dev.php`, which gives it its three layers and both kinds of
    rules.
 

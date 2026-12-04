@@ -167,7 +167,9 @@ src/Catalog/
 
 The services, the routes and the buses need nothing more: [services.yaml](../config/services.yaml) loads `src/`, leaves
 out every `Domain/` and the commands, queries and views of every `Application/`, and the bundle tags each handler on
-its bus. What is left is configuration, in YAML:
+its bus. Nor do the entities: Doctrine reads every class of `src/` that carries `#[ORM\Entity]` from its attributes,
+found by the container scan (`auto_discover_entities` in [doctrine.yaml](../config/packages/doctrine.yaml)), with no
+mapping per context. What is left is configuration, in YAML:
 
 1. **The DBAL type.** The command prints the line for a `config/packages/doctrine.php`; this template configures
    Doctrine in YAML, so the type goes in [doctrine.yaml](../config/packages/doctrine.yaml):
@@ -179,24 +181,11 @@ its bus. What is left is configuration, in YAML:
                product_id: App\Catalog\Infrastructure\Persistence\Doctrine\Type\ProductIdType
    ```
 
-2. **The Doctrine mapping**, once the context has entities, in the same file, like the `Account` one:
-
-   ```yaml
-   doctrine:
-       orm:
-           mappings:
-               Catalog:
-                   type: attribute
-                   is_bundle: false
-                   dir: '%kernel.project_dir%/src/Catalog/Infrastructure/Persistence/Doctrine/Entity'
-                   prefix: 'App\Catalog\Infrastructure\Persistence\Doctrine\Entity'
-   ```
-
-3. **Deptrac**: `'Catalog'` added to `$contexts` in [phil-dev.php](../phil-dev.php), which gives the context its three
+2. **Deptrac**: `'Catalog'` added to `$contexts` in [phil-dev.php](../phil-dev.php), which gives the context its three
    layers and their rules; `castor lint:architecture` checks them.
-4. **The ports**: each interface of the domain or the application gets its alias to its adapter in
+3. **The ports**: each interface of the domain or the application gets its alias to its adapter in
    [services.yaml](../config/services.yaml), next to `AccountViews`.
-5. **The query**: `make:ddd:query` writes `@implements Query<null>` and a handler that returns `null`; both take the
+4. **The query**: `make:ddd:query` writes `@implements Query<null>` and a handler that returns `null`; both take the
    type of the answer, as `ShowAccountQuery` takes `AccountView|null`.
 
 Every PHP file written passes PHPStan at its maximum level and the code style of the template as it is. The coverage

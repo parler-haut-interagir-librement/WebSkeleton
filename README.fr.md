@@ -279,9 +279,10 @@ ensuite :
 3. **Les routes** : rien à ajouter non plus : [routes.yaml](config/routes.yaml) trouve les contrôleurs de chaque contexte
    dans `Infrastructure/Http/Controller` (sous le préfixe de langue), `Infrastructure/Http/Api` (sous `/api`) et
    `Infrastructure/Http/Root`.
-4. **Le mapping Doctrine** : un mapping `Catalog` dans [doctrine.yaml](config/packages/doctrine.yaml), sur
-   `src/Catalog/Infrastructure/Persistence/Doctrine/Entity`, comme celui de `Text`, et le type DBAL de chacun de ses
-   identifiants sous `doctrine.dbal.types`, comme `account_id`.
+4. **Doctrine** : aucun mapping pour les entités, que le scan du conteneur trouve où qu'elles soient
+   (`auto_discover_entities` dans [doctrine.yaml](config/packages/doctrine.yaml)) ; seulement le type DBAL de chacun de
+   ses identifiants, sous `doctrine.dbal.types`, comme `account_id`. N'excluez jamais le dossier des entités dans
+   [services.yaml](config/services.yaml) : l'exclusion les cacherait aussi à Doctrine.
 5. **Deptrac** : `'Catalog'` ajouté à `$contexts` dans `phil-dev.php`, ce qui lui donne ses trois couches et les deux
    sortes de règles.
 
