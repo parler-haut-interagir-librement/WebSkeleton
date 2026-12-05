@@ -12,6 +12,12 @@ built on [WebSymfony](https://github.com/parler-haut-interagir-librement/WebSymf
 
 ### Added
 
+- `doc/extension-points.md` and its French mirror: what a site built from the template adds or changes first, where it
+  lives, and what the rest of the template expects of it. The README gains a "Documentation" section that lists every
+  document of `doc/`, its "Requirements", "Contributing" and "License" headings lose their emoji so that
+  `phil-dev check-docs` finds them, and its licence section names the holder, a Parler Haut Interagir Librement
+  project.
+
 - `EntityDiscoveryTest`, in the integration suite: no namespace of `App` is mapped by hand, the entities of `src/` are
   read from their attributes, and every class of `src/` that carries `#[ORM\Entity]` or `#[ORM\MappedSuperclass]` is
   mapped.
@@ -44,6 +50,9 @@ built on [WebSymfony](https://github.com/parler-haut-interagir-librement/WebSymf
 
 - Rector: PHPStan is held at 2.3.x in `vendor-bin/rector`, because PHPStan 2.4.0 crashes Rector 2.9.2
   (`array_values(null)` in `PhpDocNodeResolver`, on type aliases).
+- The `version` parameter of `config/services.yaml`, the `version` global of Twig, is `8.2.0`, the published version,
+  instead of `8.2.0-RC3`; `VersionTest`, in the integration suite, checks that it names the last version of the
+  changelog.
 
 ### Security
 

@@ -24,9 +24,10 @@ the PHIL tools: phil-ux in place of Pico CSS, the PHIL UX kit, and the PHIL bund
 
 ## Table of Contents 📖
 
+* [Documentation](#documentation)
 * [Demo](#demo-)
 * [Quick-start](#quick-start-)
-* [Requirements](#requirements-)
+* [Requirements](#requirements)
 * [Stack](#stack-)
 * [What it adds to WebSymfony](#what-it-adds-to-websymfony-)
 * [Configuration](#configuration-)
@@ -42,11 +43,22 @@ the PHIL tools: phil-ux in place of Pico CSS, the PHIL UX kit, and the PHIL bund
 * [What it doesn't ship](#what-it-doesnt-ship-)
 * [References](#references-)
 * [Others “Proclaim Honestly, Interact Liberally” Skeletons](#others-proclaim-honestly-interact-liberally-skeletons-)
-* [Contributing](#contributing-)
+* [Contributing](#contributing)
 * [Security](#security-)
 * [Credits](#credits-)
-* [License](#license-)
+* [License](#license)
 * [Built with WebSkeleton](#built-with-webskeleton-)
+
+## Documentation
+
+| Document | What it covers |
+|---|---|
+| [Extension points](doc/extension-points.md) | What a site built from the template adds or changes first: contexts, accounts, pages and menu, administration, bundles, tasks. |
+| [Identifiers and the DDD Maker](doc/ddd.md) | The typed identifiers of `phil/ddd-bundle` and its `make:ddd:*` commands. |
+| [Feature flags and circuit breakers](doc/feature-flags-and-circuit-breakers.md) | The flags an administrator turns on, and the breaker around each third party. |
+| [Workers and time limits](doc/workers.md) | The time limits of the outbound calls, the transport and the worker of the slow messages. |
+| [Accessibility](doc/accessibility.md) | The accessibility checks a site can wire. |
+| [Tailwind instead of PHIL UX CSS](doc/tailwind.md) | An optional step: Tailwind in place of phil-ux. |
 
 ## Demo 🌈
 
@@ -93,7 +105,7 @@ MySQL is the other database the template supports. In `compose.yaml`, replace th
 
 With the Symfony binary, set the same variable in `.env.local`, with the host of your server.
 
-## Requirements ⚙
+## Requirements
 
 * [PHP 8.5](https://www.php.net/releases/8.5/en.php) or later, with the extensions of `composer.json`, `intl` and
   `sodium`, and [Castor](https://castor.jolicode.com)
@@ -487,7 +499,7 @@ its reason.
 * [ApiSymfony](https://github.com/parler-haut-interagir-librement/ApiSymfony) (`phil/apisymfony`): an API with
   [API Platform](https://api-platform.com), Castor, the tests and quality gates.
 
-## Contributing 🤝
+## Contributing
 
 See [CONTRIBUTING](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md).
 
@@ -502,9 +514,11 @@ See [SECURITY](SECURITY.md).
   and [its contributors](https://github.com/strangebuzz/MicroSymfony/graphs/contributors)
 * [All the contributors of WebSkeleton](https://github.com/parler-haut-interagir-librement/WebSkeleton/graphs/contributors)
 
-## License ⚖️
+## License
 
-The MIT License, with the attribution to the original repository it asks for. See the [license file](LICENSE).
+The MIT License, with the attribution to the original repository it asks for: © Strangebuzz.com, and © Philippe
+Gamache, doing business as Le Gnome Archiviste; a Parler Haut Interagir Librement project. See the
+[license file](LICENSE).
 
 ## Built with WebSkeleton 🛠️
 

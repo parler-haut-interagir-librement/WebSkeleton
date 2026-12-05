@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2227b30a5ef44017856d283316e64c230d2332340c7757fabdb4ebe65c69f91b -->
+<!-- phil-dev source-sha256=2f969591d99da84e416845064a9a6c881344754499c2d5b54820eff231c3e99d -->
 # WebSkeleton 🦴
 
 [![Latest Version](https://img.shields.io/packagist/v/phil/webskeleton.svg?style=flat-square)](https://packagist.org/packages/phil/webskeleton)
@@ -25,9 +25,10 @@ outils PHIL : phil-ux à la place de Pico CSS, le kit PHIL UX et les bundles PHI
 
 ## Table des matières 📖
 
+* [Documentation](#documentation)
 * [Démo](#démo-)
 * [Démarrage rapide](#démarrage-rapide-)
-* [Prérequis](#prérequis-)
+* [Prérequis](#prérequis)
 * [Pile technologique](#pile-technologique-)
 * [Ce qu'il ajoute à WebSymfony](#ce-quil-ajoute-à-websymfony-)
 * [Configuration](#configuration-)
@@ -43,11 +44,22 @@ outils PHIL : phil-ux à la place de Pico CSS, le kit PHIL UX et les bundles PHI
 * [Ce qu'il ne livre pas](#ce-quil-ne-livre-pas-)
 * [Références](#références-)
 * [Les autres gabarits « Parler Haut, Interagir Librement »](#les-autres-gabarits--parler-haut-interagir-librement--)
-* [Contribuer](#contribuer-)
+* [Contribuer](#contribuer)
 * [Sécurité](#sécurité-)
 * [Crédits](#crédits-)
-* [Licence](#licence-)
+* [Licence](#licence)
 * [Bâti avec WebSkeleton](#bâti-avec-webskeleton-)
+
+## Documentation
+
+| Document | Ce qu'il couvre |
+|---|---|
+| [Points d'extension](doc/fr/extension-points.md) | Ce qu'un site bâti sur le gabarit ajoute ou change d'abord : contextes, comptes, pages et menu, administration, bundles, tâches. |
+| [Identifiants et DDD Maker](doc/fr/ddd.md) | Les identifiants typés de `phil/ddd-bundle` et ses commandes `make:ddd:*`. |
+| [Indicateurs de fonctionnalité et disjoncteurs](doc/fr/feature-flags-and-circuit-breakers.md) | Les indicateurs qu'un administrateur allume, et le disjoncteur autour de chaque tiers. |
+| [Workers et délais](doc/fr/workers.md) | Les délais des appels sortants, le transport et le worker des messages lents. |
+| [Accessibilité](doc/fr/accessibility.md) | Les vérifications d'accessibilité qu'un site peut brancher. |
+| [Tailwind à la place de PHIL UX CSS](doc/fr/tailwind.md) | Une étape facultative : Tailwind à la place de phil-ux. |
 
 ## Démo 🌈
 
@@ -95,7 +107,7 @@ par une image `mysql:8.4` et donnez à `DATABASE_URL` :
 
 Avec le binaire Symfony, mettez la même variable dans `.env.local`, avec l'hôte de votre serveur.
 
-## Prérequis ⚙
+## Prérequis
 
 * [PHP 8.5](https://www.php.net/releases/8.5/fr.php) ou plus récent, avec les extensions de `composer.json`, `intl` et
   `sodium`, et [Castor](https://castor.jolicode.com)
@@ -502,7 +514,7 @@ propre à l'application, chaque exception avec sa raison.
 * [ApiSymfony](https://github.com/parler-haut-interagir-librement/ApiSymfony) (`phil/apisymfony`) : une API avec
   [API Platform](https://api-platform.com), Castor, les tests et les portes de qualité.
 
-## Contribuer 🤝
+## Contribuer
 
 Voir [CONTRIBUTING](CONTRIBUTING.md) et le [code de conduite](CODE_OF_CONDUCT.md).
 
@@ -517,9 +529,11 @@ Voir [SECURITY](SECURITY.md).
   et [ses contributeurs](https://github.com/strangebuzz/MicroSymfony/graphs/contributors)
 * [Tous les contributeurs de WebSkeleton](https://github.com/parler-haut-interagir-librement/WebSkeleton/graphs/contributors)
 
-## Licence ⚖️
+## Licence
 
-La licence MIT, avec l'attribution au dépôt d'origine qu'elle demande. Voir le [fichier de licence](LICENSE).
+La licence MIT, avec l'attribution au dépôt d'origine qu'elle demande : © Strangebuzz.com, et © Philippe Gamache,
+faisant affaire sous le nom Le Gnome Archiviste ; a Parler Haut Interagir Librement project. Voir le
+[fichier de licence](LICENSE).
 
 ## Bâti avec WebSkeleton 🛠️
 
