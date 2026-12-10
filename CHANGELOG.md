@@ -10,6 +10,8 @@ built on [WebSymfony](https://github.com/parler-haut-interagir-librement/WebSymf
 
 ## [Unreleased]
 
+The next version is 8.2.1.
+
 ### Added
 
 - `doc/extension-points.md` and its French mirror: what a site built from the template adds or changes first, where it
