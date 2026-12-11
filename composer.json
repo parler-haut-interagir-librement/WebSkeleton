@@ -83,6 +83,7 @@
         "symfony/monolog-bundle": "^4.1",
         "symfony/options-resolver": "^8.2",
         "symfony/password-hasher": "^8.2",
+        "symfony/process": "^8.2",
         "symfony/rate-limiter": "^8.2",
         "symfony/routing": "^8.2",
         "symfony/runtime": "^8.2",

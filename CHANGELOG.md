@@ -14,6 +14,16 @@ The next version is 8.2.1.
 
 ### Added
 
+- Precompressed assets: in prod, `asset-map:compile` writes the Brotli, Zstandard and gzip copies of each compiled
+  file at the strongest level, `config/packages/asset_mapper.yaml` listing the three formats so that a missing
+  `brotli` or `zstd` command stops the build instead of leaving a warning. `symfony/process`, which runs the two
+  commands, moves from `require-dev` to `require`. `docker/Dockerfile` installs both commands, and `docker/Caddyfile`,
+  copied over the Caddyfile of the FrankenPHP image, serves the copies of a compiled file with
+  `file_server { precompressed br zstd gzip }`, the rest going to `php_server` as before. `castor assets:precompressed`
+  compiles the assets for prod and fails when a `.js` or `.css` file lacks one of its three copies; the new `assets`
+  job of the continuous integration runs it. `doc/precompressed-assets.md` and its French mirror, listed in the README,
+  describe the build, the web server, a check with `curl` by `Accept-Encoding`, and the proxies to trust
+  (`SYMFONY_TRUSTED_PROXIES`, unset: none).
 - `doc/messenger-production.md` and its French mirror, linked from `doc/workers.md` and the README: what Doctrine,
   Redis and RabbitMQ each need in production — `redeliver_timeout` above the longest handler, `--keepalive`,
   `--sleep=0.1` with the `NOTIFY` of PostgreSQL, a stable Redis consumer name drawn from the supervisor, `prefetch_count`
@@ -40,6 +50,9 @@ The next version is 8.2.1.
 
 ### Changed
 
+- `PDO::ATTR_EMULATE_PREPARES` is off in `config/packages/doctrine.yaml`: under MySQL, `pdo_mysql` no longer emulates
+  the prepared statements, the server prepares them and returns typed values. PostgreSQL already prepared them on the
+  server and SQLite ignores the option. The test suites pass on MySQL 8.4.
 - Symfony 8.2.1 in the lock, its first maintenance release, the requirements kept at `^8.2`: among its fixes, a `$`
   in the path of an `access_control` entry or a firewall no longer matches before a trailing newline, and the
   comparison constraints of the Validator refuse a value they cannot compare instead of letting it pass.

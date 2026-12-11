@@ -60,6 +60,7 @@ the PHIL tools: phil-ux in place of Pico CSS, the PHIL UX kit, and the PHIL bund
 | [Messenger in production](doc/messenger-production.md) | What Doctrine, Redis and RabbitMQ each need, an example of `messenger.yaml` for each, and the handlers that a message handled twice leaves right. |
 | [Accessibility](doc/accessibility.md) | The accessibility checks a site can wire. |
 | [Tailwind instead of PHIL UX CSS](doc/tailwind.md) | An optional step: Tailwind in place of phil-ux. |
+| [Precompressed assets](doc/precompressed-assets.md) | The Brotli, Zstandard and gzip copies of the compiled assets: the build, the Caddyfile, `castor assets:precompressed`, a check with `curl`, and the proxies to trust. |
 
 ## Demo 🌈
 
@@ -451,6 +452,7 @@ hooks are the common tasks of [`phil/dev-tools`](https://packagist.org/packages/
 | `castor fix` | Rector, PHP-CS-Fixer, Twig-CS-Fixer, Biome and composer-normalize. |
 | `castor ci` | The continuous integration, locally: coverage, every lint, then `test:schema`. |
 | `castor hooks` | The git hooks: the fast checks on the staged files before each commit. |
+| `castor assets:precompressed` | The assets compiled for prod, each `.js` and `.css` file checked for its `.br`, `.zst` and `.gz` copies. |
 
 ## Quality gates 🚦
 

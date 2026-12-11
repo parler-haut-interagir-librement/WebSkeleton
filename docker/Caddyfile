@@ -1,0 +1,38 @@
+# The Caddyfile of FrankenPHP, with the compressed copies of the compiled assets served as they are.
+# https://frankenphp.dev/docs/config and https://caddyserver.com/docs/caddyfile
+{
+	skip_install_trust
+
+	{$CADDY_GLOBAL_OPTIONS}
+
+	frankenphp {
+		{$FRANKENPHP_CONFIG}
+	}
+}
+
+{$CADDY_EXTRA_CONFIG}
+
+{$SERVER_NAME:localhost} {
+	root {$SERVER_ROOT:public/}
+	encode zstd br gzip
+
+	{$CADDY_SERVER_EXTRA_DIRECTIVES}
+
+	# A file asset-map:compile wrote in public/assets/: Caddy sends its .br, .zst or .gz copy, the first the request
+	# accepts, rather than compressing it again on each request. In dev no file is there, and AssetMapper serves the
+	# asset through PHP.
+	@compiledAsset {
+		path /assets/*
+		file
+	}
+
+	handle @compiledAsset {
+		file_server {
+			precompressed br zstd gzip
+		}
+	}
+
+	handle {
+		php_server
+	}
+}

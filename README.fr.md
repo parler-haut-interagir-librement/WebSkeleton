@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ed717539efd6c241d9c0e1a03cc5320593e32f8b7dd8e076b5ed24aa1adaf5e1 -->
+<!-- phil-dev source-sha256=486375307a0d1563f88b9ce1d8aa85c954b7115e056ec0b07440d1ce93015577 -->
 # WebSkeleton 🦴
 
 [![Latest Version](https://img.shields.io/packagist/v/phil/webskeleton.svg?style=flat-square)](https://packagist.org/packages/phil/webskeleton)
@@ -61,6 +61,7 @@ outils PHIL : phil-ux à la place de Pico CSS, le kit PHIL UX et les bundles PHI
 | [Messenger en production](doc/fr/messenger-production.md) | Ce dont Doctrine, Redis et RabbitMQ ont chacun besoin, un exemple de `messenger.yaml` pour chacun, et les gestionnaires qu'un message traité deux fois laisse justes. |
 | [Accessibilité](doc/fr/accessibility.md) | Les vérifications d'accessibilité qu'un site peut brancher. |
 | [Tailwind à la place de PHIL UX CSS](doc/fr/tailwind.md) | Une étape facultative : Tailwind à la place de phil-ux. |
+| [Assets précompressés](doc/fr/precompressed-assets.md) | Les copies Brotli, Zstandard et gzip des assets compilés : le build, le Caddyfile, `castor assets:precompressed`, une vérification par `curl`, et les mandataires de confiance. |
 
 ## Démo 🌈
 
@@ -466,6 +467,7 @@ que [castor.php](castor.php) importe depuis `vendor/phil/dev-tools/resources/cas
 | `castor fix` | Rector, PHP-CS-Fixer, Twig-CS-Fixer, Biome et composer-normalize. |
 | `castor ci` | L'intégration continue, en local : la couverture, toutes les vérifications, puis `test:schema`. |
 | `castor hooks` | Les crochets git : les vérifications rapides des fichiers indexés avant chaque commit. |
+| `castor assets:precompressed` | Les assets compilés pour la prod, chaque fichier `.js` et `.css` vérifié pour ses copies `.br`, `.zst` et `.gz`. |
 
 ## Portes de qualité 🚦
 

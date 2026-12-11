@@ -39,6 +39,8 @@ return new Configuration()
         'symfony/lock',
         'symfony/messenger',
         'symfony/monolog-bundle',
+        // The brotli and zstd commands AssetMapper compresses the assets with, in prod.
+        'symfony/process',
         'symfony/rate-limiter',
         'symfony/runtime',
         'symfony/security-csrf',

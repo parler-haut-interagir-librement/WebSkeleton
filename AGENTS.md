@@ -51,6 +51,7 @@ castor lint                      # every lint and the static analysis
 castor stan                      # PHPStan only
 castor fix                       # every fixer
 castor ci                        # coverage, every lint, then test:schema
+castor assets:precompressed      # the prod assets and their .br, .zst and .gz copies
 ```
 
 ## Code style
