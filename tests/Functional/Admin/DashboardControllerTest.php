@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional\Admin;
 
+use App\Account\Domain\AccountId;
+use App\Account\Infrastructure\Http\Admin\AdminAccountId;
 use App\Fixtures\UserFactory;
 use App\Shared\Infrastructure\Http\Admin\DashboardController;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -12,6 +14,7 @@ use Zenstruck\Foundry\Test\Factories;
 use Zenstruck\Foundry\Test\ResetDatabase;
 
 #[CoversClass(DashboardController::class)]
+#[CoversClass(AdminAccountId::class)]
 final class DashboardControllerTest extends WebTestCase
 {
     use Factories;
@@ -69,6 +72,18 @@ final class DashboardControllerTest extends WebTestCase
 
         $client->request('GET', '/admin/user/new');
         self::assertResponseStatusCodeSame(403);
+    }
+
+    public function testAnAccountThatCannotExistIsNotFound(): void
+    {
+        $client = self::createClient();
+        $client->loginUser(UserFactory::createOne(['roles' => ['ROLE_ADMIN']]));
+
+        $client->request('GET', '/admin/user/not-a-uuid');
+        self::assertResponseStatusCodeSame(404);
+
+        $client->request('GET', '/admin/user/'.AccountId::generate()->toString());
+        self::assertResponseStatusCodeSame(404);
     }
 
     public function testTheErrorsAreInTheDashboard(): void

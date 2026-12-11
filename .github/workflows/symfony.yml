@@ -1,6 +1,6 @@
-# The continuous integration: the advisories, the tests on PHP 8.5 and the next PHP, the migrations against the Doctrine
-# mapping, the compressed copies of the assets, every lint. Every action is pinned to the commit of the version its
-# comment names, and the checkout keeps no credential.
+# The continuous integration: the advisories, the tests on PHP 8.5 and the next PHP, the tests on the next Twig, the
+# migrations against the Doctrine mapping, the compressed copies of the assets, every lint. Every action is pinned to
+# the commit of the version its comment names, and the checkout keeps no credential.
 name: Symfony
 
 on:
@@ -52,6 +52,31 @@ jobs:
         run: castor test:schema
       - name: Run the tests with their coverage threshold
         run: castor coverage
+
+  # The tests on the next major version of Twig, which never block —————————————
+  # EasyAdmin 5.11 accepts Twig 4. The PHIL bundles still require Twig 3, so the beta comes under an inline alias inside
+  # their range, by a full update; TWIG_NEXT follows each new beta or release candidate by hand.
+  twig-next:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    env:
+      TWIG_NEXT: '4.0.0-beta1'
+    steps:
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.5'
+          tools: castor
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the dependencies with Twig ${{ env.TWIG_NEXT }}
+        run: |
+          composer require --no-update --no-interaction "twig/twig:${TWIG_NEXT} as 3.99.0"
+          composer update --no-interaction --no-progress --prefer-dist
+      - name: Prepare the database
+        run: castor reset-database
+      - name: Run the tests
+        run: castor test
 
   # The assets compiled for prod and their compressed copies ———————————————————
   assets:
