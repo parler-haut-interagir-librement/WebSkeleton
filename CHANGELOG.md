@@ -8,9 +8,7 @@ built on [WebSymfony](https://github.com/parler-haut-interagir-librement/WebSymf
 [MicroSymfony](https://github.com/parler-haut-interagir-librement/MicroSymfony), which follows
 [strangebuzz/MicroSymfony](https://github.com/strangebuzz/MicroSymfony).
 
-## [Unreleased]
-
-The next version is 8.2.1.
+## [8.2.1] - 2026-12-11
 
 ### Added
 
