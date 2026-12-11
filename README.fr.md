@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2f969591d99da84e416845064a9a6c881344754499c2d5b54820eff231c3e99d -->
+<!-- phil-dev source-sha256=ed717539efd6c241d9c0e1a03cc5320593e32f8b7dd8e076b5ed24aa1adaf5e1 -->
 # WebSkeleton 🦴
 
 [![Latest Version](https://img.shields.io/packagist/v/phil/webskeleton.svg?style=flat-square)](https://packagist.org/packages/phil/webskeleton)
@@ -58,6 +58,7 @@ outils PHIL : phil-ux à la place de Pico CSS, le kit PHIL UX et les bundles PHI
 | [Identifiants et DDD Maker](doc/fr/ddd.md) | Les identifiants typés de `phil/ddd-bundle` et ses commandes `make:ddd:*`. |
 | [Indicateurs de fonctionnalité et disjoncteurs](doc/fr/feature-flags-and-circuit-breakers.md) | Les indicateurs qu'un administrateur allume, et le disjoncteur autour de chaque tiers. |
 | [Workers et délais](doc/fr/workers.md) | Les délais des appels sortants, le transport et le worker des messages lents. |
+| [Messenger en production](doc/fr/messenger-production.md) | Ce dont Doctrine, Redis et RabbitMQ ont chacun besoin, un exemple de `messenger.yaml` pour chacun, et les gestionnaires qu'un message traité deux fois laisse justes. |
 | [Accessibilité](doc/fr/accessibility.md) | Les vérifications d'accessibilité qu'un site peut brancher. |
 | [Tailwind à la place de PHIL UX CSS](doc/fr/tailwind.md) | Une étape facultative : Tailwind à la place de phil-ux. |
 

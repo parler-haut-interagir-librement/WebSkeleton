@@ -57,6 +57,7 @@ the PHIL tools: phil-ux in place of Pico CSS, the PHIL UX kit, and the PHIL bund
 | [Identifiers and the DDD Maker](doc/ddd.md) | The typed identifiers of `phil/ddd-bundle` and its `make:ddd:*` commands. |
 | [Feature flags and circuit breakers](doc/feature-flags-and-circuit-breakers.md) | The flags an administrator turns on, and the breaker around each third party. |
 | [Workers and time limits](doc/workers.md) | The time limits of the outbound calls, the transport and the worker of the slow messages. |
+| [Messenger in production](doc/messenger-production.md) | What Doctrine, Redis and RabbitMQ each need, an example of `messenger.yaml` for each, and the handlers that a message handled twice leaves right. |
 | [Accessibility](doc/accessibility.md) | The accessibility checks a site can wire. |
 | [Tailwind instead of PHIL UX CSS](doc/tailwind.md) | An optional step: Tailwind in place of phil-ux. |
 
