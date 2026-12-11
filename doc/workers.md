@@ -108,6 +108,10 @@ any other is spread over every child. While a key is probed, only its own messag
 Give the slow messages their own transport and the urgent ones another, consumed by a second `messenger:consume`, and
 keep `--time-limit` longer than the slowest handler, with or without `--concurrency`.
 
+What each transport needs in production — `redeliver_timeout`, `--sleep` with PostgreSQL, `prefetch_count`, the name
+of a Redis consumer — and the handlers that a message handled twice leaves right are in
+[Messenger in production](messenger-production.md).
+
 ## Sources
 
 - [Messenger: sync and queued message handling](https://symfony.com/doc/current/messenger.html), and its section on

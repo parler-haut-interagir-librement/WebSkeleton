@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f768d5293aded62716734dd4c3286a56b2e17a672c6fd745df4c845e0378428b -->
+<!-- phil-dev source-sha256=21d88151d82bc311a551d3ee9c68eb6618ff3de830e0c84dca9a5e8a41cf5f71 -->
 # Workers et délais
 
 WebSkeleton traite chaque message tout de suite, dans la requête qui l'envoie : les deux bus de `phil/ddd-bundle` sont
@@ -111,6 +111,10 @@ attendent.
 
 Donnez aux messages lents leur propre transport et aux urgents un autre, consommé par un second `messenger:consume`, et
 gardez `--time-limit` plus long que le gestionnaire le plus lent, avec ou sans `--concurrency`.
+
+Ce dont chaque transport a besoin en production — `redeliver_timeout`, `--sleep` avec PostgreSQL, `prefetch_count`, le
+nom d'un consommateur Redis — et les gestionnaires qu'un message traité deux fois laisse justes sont dans
+[Messenger en production](messenger-production.md).
 
 ## Sources
 
