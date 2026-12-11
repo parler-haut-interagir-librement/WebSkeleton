@@ -47,6 +47,9 @@ The next version is 8.2.1.
   `config/packages/mailer.yaml`, `noreply@example.com` in `.env`, a step of "Before going live" in the README, and a
   test that a message without sender goes out from it while a message that names its own keeps it.
 - `symfony/mime` as a development requirement, for that test: the template already installs it with `symfony/mailer`.
+- A `twig-next` job in the continuous integration, which never blocks: the tests on the beta of Twig 4, which
+  EasyAdmin 5.11 accepts, taken under an inline alias inside the PHIL bundles' Twig 3 range (`TWIG_NEXT`, followed by
+  hand).
 
 ### Changed
 
@@ -77,6 +80,11 @@ The next version is 8.2.1.
 - The `version` parameter of `config/services.yaml`, the `version` global of Twig, is `8.2.0`, the published version,
   instead of `8.2.0-RC3`; `VersionTest`, in the integration suite, checks that it names the last version of the
   changelog.
+- The page of an account in the administration answers again on EasyAdmin 5.11, which converts the identifier of its
+  URL with the DBAL type of the column before looking the entity up: `AdminAccountId`, a request listener, turns the
+  string of an `AccountId` into the `AccountId` first, since `AccountIdType` refuses every string. A string that is
+  no `AccountId` stays a 404. `symfony/event-dispatcher`, which the listener's attribute comes from, joins `require`;
+  `doc/ddd.md` and its French mirror explain it.
 
 ### Security
 
@@ -85,6 +93,9 @@ The next version is 8.2.1.
   `FRANKENPHP_CONFIG` in `compose.yaml` declares the worker by its `file`, without a `match` rule, builds no `root` from
   the request, and OPcache's JIT stays off: none of the three advisories of FrankenPHP (GHSA-2v8j-j26h-cpx5,
   GHSA-h69m-723r-5w86, GHSA-hg2f-3j3f-v3r3) reaches the template as it is shipped.
+- EasyAdmin 5.11 (`^5.11`, locked at 5.11.0), which escapes the formatted value of `ColorField` in its `title`
+  attribute and bounds the page number of an index; the advisories fixed in 5.10.1 and 5.10.2 (GHSA-c5xv-2j99-45jj,
+  GHSA-79rr-99xc-qph7, GHSA-h56q-w6ch-5948, GHSA-mfxg-4563-r7p4, GHSA-h72x-jh3r-wmqj) can no longer be installed.
 
 ## [8.2.0] - 2026-11-29
 

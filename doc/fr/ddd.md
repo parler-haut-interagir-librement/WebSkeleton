@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6bf422439592b68f3b5a2d51f863eae76176a036cdb1791e0c534aa703af9444 -->
+<!-- phil-dev source-sha256=92347dd5cefb361f2d21ee688f8ef69b37b1c6fba0bed4d8880ad27c69a18996 -->
 # Identifiants et DDD Maker
 
 WebSkeleton est organisé par contexte délimité, `src/<Context>/{Domain,Application,Infrastructure}`, sur
@@ -79,7 +79,10 @@ vérification de classe. Un appelant qui détient une chaîne la transforme d'ab
 fait pas : EasyAdmin trouve une entité par la chaîne de son adresse.
 [UserRepository](../../src/Account/Infrastructure/Persistence/Doctrine/UserRepository.php), le dépôt de `User`,
 redéfinit `find()` pour accepter aussi la chaîne canonique d'un `AccountId`, et ne trouve rien pour toute autre chaîne.
-Une entité dont l'administration montre l'identifiant a besoin d'un dépôt du même genre.
+Depuis la 5.11, EasyAdmin convertit aussi la chaîne avec le type DBAL de la colonne avant `find()`, et répond 404 quand
+le type la refuse : [AdminAccountId](../../src/Account/Infrastructure/Http/Admin/AdminAccountId.php), un écouteur de
+requête, transforme d'abord la chaîne d'un `AccountId` d'une adresse de l'administration en `AccountId`. Une entité
+dont l'administration montre l'identifiant a besoin d'un dépôt et d'un écouteur du même genre.
 
 ### Dans un contrôleur
 

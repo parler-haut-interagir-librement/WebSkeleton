@@ -77,7 +77,11 @@ The type takes an identifier of its class only, never a string, so that a value 
 caller that holds a string turns it into an identifier first. The administration does not: EasyAdmin finds an entity
 by the string of its URL. [UserRepository](../src/Account/Infrastructure/Persistence/Doctrine/UserRepository.php), the
 repository of `User`, overrides `find()` to accept the canonical string of an `AccountId` as well, and finds nothing
-for any other string. An entity with an identifier that the administration shows needs a repository of the same kind.
+for any other string. Since 5.11, EasyAdmin also converts the string with the DBAL type of the column before
+`find()`, and answers 404 when the type refuses it:
+[AdminAccountId](../src/Account/Infrastructure/Http/Admin/AdminAccountId.php), a request listener, turns the string of
+an `AccountId` in an administration URL into the `AccountId` first. An entity with an identifier that the
+administration shows needs a repository and a listener of the same kind.
 
 ### In a controller
 
