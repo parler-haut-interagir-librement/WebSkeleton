@@ -2,6 +2,10 @@ doctrine:
     dbal:
         url: '%env(resolve:DATABASE_URL)%'
         profiling_collect_backtrace: '%kernel.debug%'
+        # pdo_mysql emulates the prepared statements by default: turned off, MySQL prepares them and returns typed
+        # values. pdo_pgsql already prepares on the server, and pdo_sqlite ignores the option.
+        options:
+            !php/const PDO::ATTR_EMULATE_PREPARES: false
         # One DBAL type per identifier of phil/ddd-bundle, named after it in snake case: the column reads back the
         # identifier class it was written with. `bin/console make:ddd:identifier` writes the type; register it here.
         types:

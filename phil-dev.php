@@ -8,8 +8,12 @@ declare(strict_types=1);
  */
 return [
     // Released on Packagist as phil/webskeleton: its CHANGELOG has the usual sections.
-    'docs' => ['public' => true],
+    // cspell knows neither the Zstandard format nor nginx, nor the French « précompressés ».
+    'docs' => ['public' => true, 'words' => ['Zstandard', 'nginx', 'précompressés']],
     'paths' => ['src', 'tests', 'fixtures', 'migrations', 'bin', 'public', 'importmap.php'],
+    // castor.php runs inside the Castor PHAR, whose functions PHPStan cannot see; the pre-commit hook hands it every
+    // staged PHP file, this one included.
+    'phpstan' => ['excludePaths' => ['castor.php']],
     // The functional tests share one SQLite file: they run one after the other, with PHPUnit.
     'phpunit' => ['parallel' => false],
     // The layers of DDD, by bounded context: src/<Context>/{Domain,Application,Infrastructure}, and src/Shared for what
@@ -78,5 +82,7 @@ return [
         'phil/accessibility-statement-bundle', 'phil/cors-bundle', 'phil/browser-security-bundle',
         'phil/contact-form-bundle', 'phil/spam-protection-bundle', 'phil/ux-bundle', 'phil/ux-css',
         'phil/well-known-bundle', 'phil/doctrine-behaviours-bundle', 'phil/ux-easyadmin-bundle',
+        // The brotli and zstd commands AssetMapper compresses the assets with, in prod.
+        'symfony/process',
     ]],
 ];

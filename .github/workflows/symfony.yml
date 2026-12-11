@@ -1,6 +1,6 @@
 # The continuous integration: the advisories, the tests on PHP 8.5 and the next PHP, the migrations against the Doctrine
-# mapping, every lint. Every action is pinned to the commit of the version its comment names, and the checkout keeps no
-# credential.
+# mapping, the compressed copies of the assets, every lint. Every action is pinned to the commit of the version its
+# comment names, and the checkout keeps no credential.
 name: Symfony
 
 on:
@@ -52,6 +52,24 @@ jobs:
         run: castor test:schema
       - name: Run the tests with their coverage threshold
         run: castor coverage
+
+  # The assets compiled for prod and their compressed copies ———————————————————
+  assets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.5'
+          tools: castor
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the brotli and zstd commands
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends brotli zstd
+      - name: Install the dependencies
+        run: composer install --no-interaction --no-progress --prefer-dist
+      - name: Compile the assets and check their compressed copies
+        run: castor assets:precompressed
 
   # Every lint and the static analysis —————————————————————————————————————————
   lint:

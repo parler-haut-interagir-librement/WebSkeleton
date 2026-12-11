@@ -15,3 +15,8 @@ when@prod:
     framework:
         asset_mapper:
             missing_import_mode: warn
+            # asset-map:compile writes the .br, .zst and .gz copies of each file at the strongest level, which the
+            # web server sends as they are. With the formats listed, a missing brotli or zstd command stops the build
+            # instead of leaving a warning: see doc/precompressed-assets.md.
+            precompress:
+                formats: [brotli, zstandard, gzip]
