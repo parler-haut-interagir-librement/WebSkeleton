@@ -20,6 +20,11 @@ The next version is 8.2.2.
   past 4; the table of the PHIL bundles adds what `phil/newsletter-bundle` and `phil/notifications-bundle` guard in
   0.6.0-alpha.
 
+### Fixed
+
+- The `version` parameter of `config/services.yaml`, the `version` global of Twig, says 8.2.1: the 8.2.1 release
+  left it at 8.2.0.
+
 ## [8.2.1] - 2026-12-11
 
 ### Added
