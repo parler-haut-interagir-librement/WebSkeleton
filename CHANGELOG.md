@@ -8,6 +8,18 @@ built on [WebSymfony](https://github.com/parler-haut-interagir-librement/WebSymf
 [MicroSymfony](https://github.com/parler-haut-interagir-librement/MicroSymfony), which follows
 [strangebuzz/MicroSymfony](https://github.com/strangebuzz/MicroSymfony).
 
+## [Unreleased]
+
+The next version is 8.2.2.
+
+### Changed
+
+- `doc/messenger-production.md` and its French mirror: the RabbitMQ example sets `confirm_timeout`, which Symfony 8.2.1
+  fixed with `prefetch_count` (symfony/symfony#68689); a new section measures several workers against `--concurrency`
+  on Redis and PostgreSQL under Docker, several workers growing with their number and `--concurrency` levelling off
+  past 4; the table of the PHIL bundles adds what `phil/newsletter-bundle` and `phil/notifications-bundle` guard in
+  0.6.0-alpha.
+
 ## [8.2.1] - 2026-12-11
 
 ### Added

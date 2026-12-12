@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=21d88151d82bc311a551d3ee9c68eb6618ff3de830e0c84dca9a5e8a41cf5f71 -->
+<!-- phil-dev source-sha256=a7654da0c85fe411efc22caf400c5a228d63d1671c8df0e2b872b00b97af5e50 -->
 # Workers et délais
 
 WebSkeleton traite chaque message tout de suite, dans la requête qui l'envoie : les deux bus de `phil/ddd-bundle` sont
@@ -107,7 +107,9 @@ attendent.
   le parent devient le goulot. Une classe traitée par lots ne gagne rien, puisqu'elle reste sur un seul enfant :
   lancez plutôt plusieurs workers. Avec plusieurs classes de ce genre, le gain est plafonné à leur nombre.
 - Son auteur a mesuré 3,7 fois plus de messages à `--concurrency=4` et 7,5 fois à 8, sur 192 messages de 20 ms et
-  24 cœurs (symfony/symfony#63650).
+  24 cœurs (symfony/symfony#63650). Sur 8 cœurs, avec Redis et PostgreSQL, quatre workers ont fait mieux que
+  `--concurrency=4`, et `--concurrency=8` à peine mieux que 4 : voir
+  [Plusieurs workers ou `--concurrency`](messenger-production.md#plusieurs-workers-ou---concurrency).
 
 Donnez aux messages lents leur propre transport et aux urgents un autre, consommé par un second `messenger:consume`, et
 gardez `--time-limit` plus long que le gestionnaire le plus lent, avec ou sans `--concurrency`.

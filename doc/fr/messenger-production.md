@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=012a7e6120efa8082667a09f13a50978cd3b7f64faf7637b7a8e94304fe60571 -->
+<!-- phil-dev source-sha256=b6e46d56519d68995fcb55186033b4f387d8d9c66aeccec176d60a068b29f30c -->
 # Messenger en production
 
 [messenger.yaml](../../config/packages/messenger.yaml) ne route rien vers un transport : chaque message est traité dans
@@ -122,9 +122,12 @@ section compte le plus.
   Symfony 8.2 ramène `prefetch_count` avec un vrai consommateur (symfony/symfony#65924) : le courtier pousse d'avance
   jusqu'à ce nombre de messages, et la latence de la file tombe presque à rien. Gardez-le petit, de 1 à 10, pour des
   gestionnaires lents : les messages poussés vers un worker l'attendent, même quand un autre est libre.
-- **Pas de `confirm_timeout` sur Symfony 8.2.0.** En 8.2.0, un message publié depuis un worker avec `confirm_timeout`
-  échoue (symfony/symfony#68668). Laissez l'option de côté jusqu'à ce que le correctif de la première version corrective
-  soit installé, et lisez son journal avant d'activer l'option.
+- **`confirm_timeout` depuis Symfony 8.2.1.** En 8.2.0, avec `prefetch_count`, un message publié depuis un worker avec
+  `confirm_timeout` échouait avec « unexpected method received » (symfony/symfony#68668) : la livraison suivante du
+  courtier était lue à la place de la confirmation. Symfony 8.2.1 (2026-12-10) publie sur une connexion à part pendant
+  que le transport consomme (symfony/symfony#68689), et le verrou du gabarit tient la 8.2.1 : avec
+  `symfony/amqp-messenger` 8.2.1 ou plus récent, activez l'option pour attendre la confirmation du courtier pour chaque
+  message publié.
 
 ```yaml
 # config/packages/messenger.yaml
@@ -139,8 +142,27 @@ framework:
                         name: messages
                     queues:
                         messages: ~
-                    # confirm_timeout: not on Symfony 8.2.0, symfony/symfony#68668
+                    confirm_timeout: 5 # seconds; Symfony 8.2.1 or later, symfony/symfony#68689
 ```
+
+## Plusieurs workers ou `--concurrency`
+
+Mesuré pour cette page le 2026-12-11 : 400 messages dont le gestionnaire attend 20 ms, comme le ferait un appel à un
+tiers, puis 80 messages de 200 ms ; Redis 7 et PostgreSQL 17 sous Docker, PHP 8.5.13, Messenger 8.2.1 et
+`amphp/parallel` 2.4.0, sur un Apple M1 Pro de 8 cœurs. Les workers étaient démarrés et inactifs avant la mise en file
+des messages ; chaque temps est la médiane de trois passes, du premier message mis en file au dernier traité.
+
+| Transport, gestionnaire | 1 worker | 4 workers | `--concurrency=4` | 8 workers | `--concurrency=8` |
+|---|---|---|---|---|---|
+| Redis, 20 ms | 11,0 s | 2,9 s (3,8×) | 4,0 s (2,7×) | 1,7 s (6,6×) | 3,7 s (3,0×) |
+| PostgreSQL (Doctrine), 20 ms | 12,9 s | 3,6 s (3,6×) | 4,5 s (2,9×) | 1,9 s (6,7×) | 4,2 s (3,0×) |
+| Redis, 200 ms | 17,0 s | 4,6 s (3,7×) | 5,6 s (3,0×) | 2,4 s (6,9×) | 4,6 s (3,7×) |
+
+Plusieurs workers croissent presque avec leur nombre, jusqu'aux cœurs ; un seul worker avec `--concurrency` gagne
+moins, et à peine plus à 8 qu'à 4 : son parent lit chaque message et le confie à un enfant, après une sonde de chaque
+classe. Lancez plusieurs workers — `numprocs` de Supervisor, répliques du conteneur — pour le débit ; gardez
+`--concurrency` pour des gestionnaires lents là où un seul processus doit tenir la file, et mesurez-le sur les
+gestionnaires de l'application. Avec Redis, chaque worker a besoin de son propre nom de consommateur.
 
 ## Les paquets PHIL
 
@@ -149,8 +171,8 @@ ce qu'il attend de l'application :
 
 | Paquet | Ce qu'il garde | Ce que l'application donne |
 |---|---|---|
-| `phil/newsletter-bundle` | Une campagne met chaque envoi en file une seule fois, sous un identifiant tiré de la campagne et de l'abonné ; un envoi est réservé avant d'être fait ; les webhooks d'audience gardent un `webhook-id` par événement ; la boîte des rebonds et la confirmation d'un abonnement sont lues et envoyées sous un verrou | `lock.factory` sur un stockage partagé, un `redeliver_timeout` au-dessus de la mise en file de la plus grosse campagne |
-| `phil/notifications-bundle` | Un résumé marque ses notifications avant de les envoyer ; avec `delivery.dedupe`, un envoi est réservé avant d'être fait | `delivery.dedupe` activé, sur un stockage partagé, dès qu'un worker traite les notifications |
+| `phil/newsletter-bundle` | Une campagne met chaque envoi en file une seule fois, sous un identifiant tiré de la campagne et de l'abonné, et une nouvelle tentative remet en file ceux qu'un lot refusé a laissés ; un envoi est réservé avant d'être fait ; les webhooks d'audience gardent un `webhook-id` par événement ; la boîte des rebonds et la confirmation d'un abonnement sont lues et envoyées sous un verrou, et l'abonnement garde le moment du départ de sa confirmation | `lock.factory` sur un stockage partagé, un `redeliver_timeout` au-dessus de la mise en file de la plus grosse campagne |
+| `phil/notifications-bundle` | Un résumé marque ses notifications avant de les envoyer ; avec `delivery.dedupe`, un envoi et la publication sur les canaux de diffusion sont réservés avant d'être faits, chacun sous une clé qui lui est propre ; les messages par destinataire partent par lots | `delivery.dedupe` activé, sur un stockage partagé, dès qu'un worker traite les notifications |
 | `phil/import-wizard` | `Importer::commit()` refuse un plan qui a changé depuis l'aperçu, pas un plan déjà écrit | Le gestionnaire de son message d'importation : un verrou nommé d'après l'importation, une marque des importations faites, et un transport à lui, avec un `redeliver_timeout` au-dessus de la plus longue importation |
 
 Les planifications de ces paquets ont un état et, quand `lock.factory` existe, un verrou posé par Symfony Scheduler :

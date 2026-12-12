@@ -103,7 +103,9 @@ any other is spread over every child. While a key is probed, only its own messag
   becomes the bottleneck. A class handled by batches gains nothing, since it stays on one child: run several workers
   instead. With several such classes, the gain is capped by their number.
 - Its author measured 3.7 times as many messages at `--concurrency=4` and 7.5 times at 8, on 192 messages of 20 ms and
-  24 cores (symfony/symfony#63650).
+  24 cores (symfony/symfony#63650). On 8 cores, against Redis and PostgreSQL, four workers did better than
+  `--concurrency=4`, and `--concurrency=8` barely better than 4: see
+  [Several workers or `--concurrency`](messenger-production.md#several-workers-or---concurrency).
 
 Give the slow messages their own transport and the urgent ones another, consumed by a second `messenger:consume`, and
 keep `--time-limit` longer than the slowest handler, with or without `--concurrency`.
