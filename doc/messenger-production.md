@@ -115,9 +115,11 @@ most.
   Symfony 8.2 brings back `prefetch_count` with a real consumer (symfony/symfony#65924): the broker pushes up to that
   many messages ahead, and the latency of the queue falls to almost nothing. Keep it small, 1 to 10, for slow handlers:
   the messages pushed to a worker wait for it, even while another is free.
-- **No `confirm_timeout` on Symfony 8.2.0.** In 8.2.0, a message published from a worker with `confirm_timeout` set
-  fails (symfony/symfony#68668). Leave the option out until the fix of the first maintenance release is installed, and
-  check its changelog before turning the option on.
+- **`confirm_timeout` from Symfony 8.2.1.** In 8.2.0, with `prefetch_count`, a message published from a worker with
+  `confirm_timeout` set failed with "unexpected method received" (symfony/symfony#68668): the broker's next delivery was
+  read in place of the confirmation. Symfony 8.2.1 (2026-12-10) publishes on a connection of its own while the
+  transport consumes (symfony/symfony#68689), and the template is locked on 8.2.1: with `symfony/amqp-messenger` 8.2.1
+  or later, set the option to wait for the broker's confirmation of each message published.
 
 ```yaml
 # config/packages/messenger.yaml
@@ -132,8 +134,27 @@ framework:
                         name: messages
                     queues:
                         messages: ~
-                    # confirm_timeout: not on Symfony 8.2.0, symfony/symfony#68668
+                    confirm_timeout: 5 # seconds; Symfony 8.2.1 or later, symfony/symfony#68689
 ```
+
+## Several workers or `--concurrency`
+
+Measured for this page on 2026-12-11: 400 messages whose handler waits 20 ms, as a call to a third party would, then 80
+messages of 200 ms; Redis 7 and PostgreSQL 17 in Docker, PHP 8.5.13, Messenger 8.2.1 and `amphp/parallel` 2.4.0, on
+an Apple M1 Pro of 8 cores. The workers were started and idle before the messages were queued; each time is the median
+of three runs, from the first message queued to the last handled.
+
+| Transport, handler | 1 worker | 4 workers | `--concurrency=4` | 8 workers | `--concurrency=8` |
+|---|---|---|---|---|---|
+| Redis, 20 ms | 11.0 s | 2.9 s (3.8×) | 4.0 s (2.7×) | 1.7 s (6.6×) | 3.7 s (3.0×) |
+| PostgreSQL (Doctrine), 20 ms | 12.9 s | 3.6 s (3.6×) | 4.5 s (2.9×) | 1.9 s (6.7×) | 4.2 s (3.0×) |
+| Redis, 200 ms | 17.0 s | 4.6 s (3.7×) | 5.6 s (3.0×) | 2.4 s (6.9×) | 4.6 s (3.7×) |
+
+Several workers grow almost with their number, up to the cores; one worker with `--concurrency` gains less, and barely
+more at 8 than at 4: its parent reads every message and hands it to a child, after a probe of each class. Run several
+workers — `numprocs` of Supervisor, replicas of the container — for the throughput; keep `--concurrency` for slow
+handlers where one process must hold the queue, and measure it on the application's own handlers. With Redis, each
+worker needs a consumer name of its own.
 
 ## The PHIL bundles
 
@@ -142,8 +163,8 @@ needs from the application:
 
 | Bundle | What it guards | What the application gives |
 |---|---|---|
-| `phil/newsletter-bundle` | A campaign queues each delivery once, under an identifier drawn from the campaign and the subscriber; a delivery is claimed before it is sent; the audience webhooks keep one `webhook-id` per event; the bounce mailbox and the confirmation of a subscription are read and sent under a lock | `lock.factory` on a shared store, a `redeliver_timeout` above the queueing of the largest campaign |
-| `phil/notifications-bundle` | A digest marks its notifications before it sends them; with `delivery.dedupe`, a delivery is reserved before it is sent | `delivery.dedupe` enabled, on a shared store, as soon as a worker handles the notifications |
+| `phil/newsletter-bundle` | A campaign queues each delivery once, under an identifier drawn from the campaign and the subscriber, and a new attempt queues again those a refused batch left; a delivery is claimed before it is sent; the audience webhooks keep one `webhook-id` per event; the bounce mailbox and the confirmation of a subscription are read and sent under a lock, and the subscription keeps when its confirmation left | `lock.factory` on a shared store, a `redeliver_timeout` above the queueing of the largest campaign |
+| `phil/notifications-bundle` | A digest marks its notifications before it sends them; with `delivery.dedupe`, a delivery and the post to the broadcast channels are reserved before they are sent, each under a key of its own; the messages per recipient leave by batches | `delivery.dedupe` enabled, on a shared store, as soon as a worker handles the notifications |
 | `phil/import-wizard` | `Importer::commit()` refuses a plan that changed since the preview, not a plan already written | The handler of its import message: a lock named after the import, a mark of the imports done, and a transport of its own, with a `redeliver_timeout` above the longest import |
 
 The schedules of these bundles are stateful and, when `lock.factory` exists, locked by Symfony Scheduler: several
