@@ -23,6 +23,8 @@ Available commands:
   app:load-fixtures           [load-fixtures] Reset the SQLite database, run the migrations and load the fixtures
   app:reset-database          [reset-database] Reset the SQLite database and run the migrations
   app:secret                  [secret] Write a random APP_SECRET to .env.local, unless it holds one already
+ assets
+  assets:precompressed        [check-precompressed] Compile the assets for prod, then check that each .js and .css file has its .br, .zst and .gz copies
  castor
   castor:composer             [composer] Interact with built-in Composer for castor
   castor:execute              [execute] Execute a remote task from a packagist directory
@@ -51,18 +53,22 @@ Available commands:
   lint:architecture           [lint-architecture] Check the shape of the classes with Arkitect and the layers with Deptrac
   lint:composer               [lint-composer] Check the dependencies: analysis, advisories, unused packages, normalized composer.json
   lint:container              [lint-container] Lint the Symfony container
-  lint:doctrine               [lint-doctrine] Validate the Doctrine mapping and schema
+  lint:doctrine               [lint-doctrine] Check the Doctrine mapping
   lint:js                     [lint-js] Check the Stimulus controllers and the styles with Biome
   lint:php                    [lint-php] Check the code style of the PHP files with PHP-CS-Fixer
   lint:rector                 [lint-rector] Check that Rector has nothing left to change
   lint:twig                   [lint-twig] Lint the Twig templates and check their code style
   lint:yaml                   [lint-yaml] Lint the YAML files
+ security
+  security:taint              [taint] Follow the untrusted inputs to HTML, SQL, shells and files with the taint analysis of Psalm
  symfony
   symfony:go-dev              [go-dev] Switch to the development environment
   symfony:go-prod             [go-prod] Switch to the production environment
   symfony:purge               [purge] Purge all Symfony cache and logs
   symfony:start               [start] Serve the application with the Symfony binary and SQLite
   symfony:stop                [stop] Stop the web server of the Symfony binary
+ template
+  template:drift              [template-drift] List what this project changed or lacks of the template: tooling files and Composer constraints
  test
   test:all                    [test] Run every test suite, eg: "castor test --filter=slug --options=--testdox"
   test:api                    [test-api] Run the API tests only
@@ -72,4 +78,6 @@ Available commands:
   test:infection              [infection] Mutation testing with Infection
   test:integration            [test-integration] Run the integration tests only
   test:next                   Run the tests on the next PHP version, in its Docker image
+  test:schema                 [test-schema] Run the migrations on a fresh SQLite database, then check that its schema matches the Doctrine mapping
+  test:suite                  Run one test suite of phpunit.dist.xml, eg: "castor test:suite Unit"
   test:unit                   [test-unit] Run the unit tests only

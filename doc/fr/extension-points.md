@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=78c08a2643c02d28b81819c60dbbb045a0254fdf84c7a50069c0c0d952e9a889 -->
+<!-- phil-dev source-sha256=30dc02a702fc7818f54a292773b7f39ddd569b64a5c7b6db81b339203f51d065 -->
 # Points d'extension
 
 WebSkeleton est un gabarit : un site part d'une copie et en possède chaque fichier. Cette page dit ce qu'un site ajoute
@@ -48,3 +48,4 @@ ou change d'abord, où cela se trouve, et ce que le reste du gabarit en attend.
 |---|---|---|
 | Une tâche | [`castor.php`](../../castor.php) | Chaque tâche passe par Castor ; `composer.json` ne porte aucun script de tâche |
 | Une exception à une porte commune | [`phil-dev.php`](../../phil-dev.php) | Un contexte ajouté à `$contexts` ; un paquet employé seulement par la configuration ajouté à `unused.ignore` |
+| Un fichier d'outillage du gabarit | `.github/workflows`, `docker`, `vendor-bin`, les configurations des portes | Gardé tel que le gabarit le livre ; `castor template:drift` signale chaque changement comme un écart, donc un changement voulu est noté (README, « Mise à niveau depuis le gabarit ») |

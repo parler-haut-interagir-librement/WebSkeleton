@@ -47,3 +47,4 @@ adds or changes first, where it lives, and what the rest of the template expects
 |---|---|---|
 | A task | [`castor.php`](../castor.php) | Each task through Castor; `composer.json` holds no task script |
 | An exception to a shared gate | [`phil-dev.php`](../phil-dev.php) | A context added to `$contexts`; a package used only by the configuration added to `unused.ignore` |
+| A tooling file of the template | `.github/workflows`, `docker`, `vendor-bin`, the configurations of the gates | Kept as the template ships it; `castor template:drift` lists each change as a drift, so a change made on purpose is noted (README, "Upgrading from the template") |
