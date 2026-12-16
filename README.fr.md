@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=486375307a0d1563f88b9ce1d8aa85c954b7115e056ec0b07440d1ce93015577 -->
+<!-- phil-dev source-sha256=77b476c74e93566b6f09bc392c3b862bf4527a56d0efc033ce1a45df9a1c1e77 -->
 # WebSkeleton 🦴
 
 [![Latest Version](https://img.shields.io/packagist/v/phil/webskeleton.svg?style=flat-square)](https://packagist.org/packages/phil/webskeleton)
@@ -43,6 +43,7 @@ outils PHIL : phil-ux à la place de Pico CSS, le kit PHIL UX et les bundles PHI
 * [Portes de qualité](#portes-de-qualité-)
 * [Ce qu'il ne livre pas](#ce-quil-ne-livre-pas-)
 * [Références](#références-)
+* [Mise à niveau depuis le gabarit](#mise-à-niveau-depuis-le-gabarit-)
 * [Les autres gabarits « Parler Haut, Interagir Librement »](#les-autres-gabarits--parler-haut-interagir-librement--)
 * [Contribuer](#contribuer)
 * [Sécurité](#sécurité-)
@@ -113,6 +114,8 @@ Avec le binaire Symfony, mettez la même variable dans `.env.local`, avec l'hôt
 
 * [PHP 8.5](https://www.php.net/releases/8.5/fr.php) ou plus récent, avec les extensions de `composer.json`, `intl` et
   `sodium`, et [Castor](https://castor.jolicode.com)
+* [Composer 2.11](https://getcomposer.org/download/) ou plus récent : la branche LTS 2.2 ne reçoit plus de correctif
+  après le 2026-12-31
 * Le [binaire Symfony](https://symfony.com/download), ou [Docker](https://www.docker.com)
 * L'extension [Xdebug](https://xdebug.org/) ou [PCOV](https://github.com/krakjoe/pcov) pour le rapport de couverture
   du code
@@ -506,6 +509,24 @@ propre à l'application, chaque exception avec sa raison.
 * [Messenger: sync and queued message handling](https://symfony.com/doc/current/messenger.html) (symfony.com)
 * [Localized routes](https://symfony.com/doc/current/routing.html#localized-routes-i18n) (symfony.com)
 * [The Symfony Framework Best Practices](https://symfony.com/doc/current/best_practices.html) (symfony.com)
+
+## Mise à niveau depuis le gabarit 🔄
+
+Un projet construit sur WebSkeleton garde son propre code et reprend l'outillage de chaque nouvelle version du gabarit :
+
+1. Mettre Composer à jour avec `composer self-update` : le gabarit demande Composer 2.11 ou plus récent.
+2. Lire le [CHANGELOG](CHANGELOG.md) de WebSkeleton depuis la version du projet, ses sections « Changed » et « Removed »
+   d'abord.
+3. Lancer `castor template:drift`. La tâche clone le gabarit et liste les fichiers d'outillage que le projet a changés
+   ou n'a pas (`.github/workflows`, `docker`, `vendor-bin` et les configurations des portes), puis les contraintes
+   Composer qui diffèrent de celles du gabarit. Lui donner une copie locale ou une autre URL Git, et une étiquette avec
+   `--ref`, pour comparer avec une version donnée plutôt que `main`. Un projet plus ancien que la tâche copie d'abord le
+   bloc « Drift from the template » à la fin de `castor.php`.
+4. Reprendre ce que le projet ne voulait pas changer, et noter ce qu'il change exprès.
+5. Lancer `composer update`, puis `castor ci`.
+
+`castor template:drift` échoue dès qu'elle trouve un écart : une tâche planifiée de l'intégration continue du projet qui
+la lance signale que le gabarit a avancé.
 
 ## Les autres gabarits « **Parler** Haut, **Interagir** Librement » 🩻
 

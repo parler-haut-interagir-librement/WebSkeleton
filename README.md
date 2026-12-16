@@ -42,6 +42,7 @@ the PHIL tools: phil-ux in place of Pico CSS, the PHIL UX kit, and the PHIL bund
 * [Quality gates](#quality-gates-)
 * [What it doesn't ship](#what-it-doesnt-ship-)
 * [References](#references-)
+* [Upgrading from the template](#upgrading-from-the-template-)
 * [Others “Proclaim Honestly, Interact Liberally” Skeletons](#others-proclaim-honestly-interact-liberally-skeletons-)
 * [Contributing](#contributing)
 * [Security](#security-)
@@ -111,6 +112,7 @@ With the Symfony binary, set the same variable in `.env.local`, with the host of
 
 * [PHP 8.5](https://www.php.net/releases/8.5/en.php) or later, with the extensions of `composer.json`, `intl` and
   `sodium`, and [Castor](https://castor.jolicode.com)
+* [Composer 2.11](https://getcomposer.org/download/) or later: the 2.2 LTS branch gets no fix after 2026-12-31
 * The [Symfony binary](https://symfony.com/download), or [Docker](https://www.docker.com)
 * The [Xdebug](https://xdebug.org/) or [PCOV](https://github.com/krakjoe/pcov) extension for the code coverage report
 
@@ -491,6 +493,24 @@ its reason.
 * [Messenger: sync and queued message handling](https://symfony.com/doc/current/messenger.html) (symfony.com)
 * [Localized routes](https://symfony.com/doc/current/routing.html#localized-routes-i18n) (symfony.com)
 * [The Symfony Framework Best Practices](https://symfony.com/doc/current/best_practices.html) (symfony.com)
+
+## Upgrading from the template 🔄
+
+A project built from WebSkeleton keeps its own code and takes the tooling of each new version of the template:
+
+1. Update Composer with `composer self-update`: the template needs Composer 2.11 or later.
+2. Read the [CHANGELOG](CHANGELOG.md) of WebSkeleton from the version of the project onwards, its "Changed" and
+   "Removed" sections first.
+3. Run `castor template:drift`. It clones the template and lists the tooling files that the project changed or lacks
+   (`.github/workflows`, `docker`, `vendor-bin` and the configurations of the gates), then the Composer constraints that
+   differ from those of the template. Give it a checkout or another Git URL, and a tag with `--ref`, to compare with a
+   given version rather than `main`. A project older than the task first copies the "Drift from the template" block at
+   the end of `castor.php`.
+4. Bring over what the project did not mean to change, and note what it changes on purpose.
+5. Run `composer update`, then `castor ci`.
+
+`castor template:drift` fails as soon as it finds a drift: a scheduled job of the continuous integration of the project
+that runs it signals that the template moved ahead.
 
 ## Others “**Proclaim** Honestly, **Interact** Liberally” Skeletons 🩻
 

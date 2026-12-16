@@ -7,17 +7,21 @@
 // hooks are the common tasks of phil/dev-tools, imported below and set by PHIL_CASTOR (see
 // vendor/phil/dev-tools/doc/castor.md): run `composer install` before the first task. This file keeps the tasks of
 // this application alone: its servers, its database, its environments, the check of its compressed assets, the
-// check of its migrations and of its Doctrine mapping.
+// check of its migrations and of its Doctrine mapping, and its drift from the template.
 
 declare(strict_types=1);
 
 // Every task runs from the directory of the project, whichever directory castor is called from.
 defined('CASTOR_USE_CHDIR') || define('CASTOR_USE_CHDIR', true);
 
+use Castor\Attribute\AsArgument;
+use Castor\Attribute\AsOption;
 use Castor\Attribute\AsTask;
 
+use function Castor\capture;
 use function Castor\context;
 use function Castor\exit_code;
+use function Castor\fs;
 use function Castor\import;
 use function Castor\io;
 use function Phil\DevTools\Castor\aborted;
@@ -271,4 +275,99 @@ function check_requirements(): int
     title('helpers:check-requirements');
 
     return success(exit_code('vendor/bin/requirements-checker'));
+}
+
+// Drift from the template ————————————————————————————————————————————————————
+
+/** Where template:drift clones the template from, unless it is given a checkout or another URL. */
+const TEMPLATE_URL = 'https://github.com/parler-haut-interagir-librement/WebSkeleton.git';
+
+/** What a project keeps of the template as it is: tooling, CI and containers. Its code, pages and settings are its own. */
+const TEMPLATE_TOOLING = [
+    '.github/workflows', 'docker', 'vendor-bin', 'arkitect.php', 'captainhook.json', 'compose.yaml',
+    'composer-dependency-analyser.php', 'phpstan.neon', 'phpunit.dist.xml', 'rector.php',
+];
+
+#[AsTask(name: 'drift', namespace: 'template', description: 'List what this project changed or lacks of the template: tooling files and Composer constraints', aliases: ['template-drift'])]
+function template_drift(
+    #[AsArgument(description: 'A Git checkout of the template, or its Git URL')]
+    string $template = TEMPLATE_URL,
+    #[AsOption(description: 'The branch or tag of the template, when it is cloned from a URL')]
+    string $ref = 'main',
+): int {
+    title('template:drift');
+    $checkout = $template;
+    $clone = null;
+    // is_dir() also accepts a file:// URL, which git clones like any other.
+    if (str_contains($template, '://') || !is_dir($template)) {
+        $clone = sys_get_temp_dir().'/template-drift-'.bin2hex(random_bytes(4));
+        if (exit_code(['git', 'clone', '--quiet', '--depth', '1', '--branch', $ref, $template, $clone]) !== 0) {
+            aborted('The template could not be cloned from '.$template.' at '.$ref.'.');
+
+            return 1;
+        }
+
+        $checkout = $clone;
+    }
+
+    try {
+        $drifts = [...templateFileDrifts($checkout), ...templateConstraintDrifts($checkout)];
+    } finally {
+        if ($clone !== null) {
+            fs()->remove($clone);
+        }
+    }
+
+    if ($drifts === []) {
+        io()->success('No drift: the tooling files and the Composer constraints match the template.');
+
+        return 0;
+    }
+
+    io()->table(['Drift', 'File or package', 'Template', 'Project'], $drifts);
+    io()->warning(count($drifts).' drift(s) from the template: merge what the project did not mean to change (README, "Upgrading from the template").');
+
+    return 1;
+}
+
+/**
+ * The tracked files of TEMPLATE_TOOLING that the project lacks or changed; the files the project adds are its own.
+ *
+ * @return list<array{string, string, string, string}>
+ */
+function templateFileDrifts(string $checkout): array
+{
+    $tracked = capture(['git', 'ls-files', '-z', '--', ...TEMPLATE_TOOLING], context: context()->withWorkingDirectory($checkout));
+    $drifts = [];
+    foreach (array_filter(explode("\0", $tracked)) as $file) {
+        if (!is_file($file)) {
+            $drifts[] = ['missing', $file, 'present', ''];
+        } elseif (hash_file('sha256', $file) !== hash_file('sha256', $checkout.'/'.$file)) {
+            $drifts[] = ['changed', $file, '', ''];
+        }
+    }
+
+    return $drifts;
+}
+
+/**
+ * The packages that the template requires and the project lacks or constrains otherwise.
+ *
+ * @return list<array{string, string, string, string}>
+ */
+function templateConstraintDrifts(string $checkout): array
+{
+    $template = json_decode((string) file_get_contents($checkout.'/composer.json'), true, flags: JSON_THROW_ON_ERROR);
+    $project = json_decode((string) file_get_contents('composer.json'), true, flags: JSON_THROW_ON_ERROR);
+    $drifts = [];
+    foreach (['require', 'require-dev'] as $section) {
+        foreach ($template[$section] ?? [] as $package => $constraint) {
+            $ours = $project[$section][$package] ?? null;
+            if ($ours !== $constraint) {
+                $drifts[] = [$ours === null ? 'missing' : 'constraint', $package, $constraint, $ours ?? ''];
+            }
+        }
+    }
+
+    return $drifts;
 }
