@@ -14,6 +14,10 @@ The next version is 8.2.2.
 
 ### Added
 
+- Symfony AI Mate in development: `symfony/ai-mate`, `symfony/ai-symfony-mate-extension` and
+  `symfony/ai-monolog-mate-extension` (`^1.0@beta`) in `require-dev`, `mate/` initialised, the skills of the extensions
+  in `.agents/skills/` (linked from `.claude/skills/`) and the managed block of `AGENTS.md`, imported by `CLAUDE.md`.
+  The README and its French mirror describe it under "Tasks".
 - `castor template:drift`: clones the template, or reads a checkout given to it, at the branch or tag of `--ref`, and
   lists the tooling files that the project changed or lacks (`.github/workflows`, `docker`, `vendor-bin` and the
   configurations of the gates), then the Composer constraints that differ from those of the template. It fails when it
@@ -36,6 +40,12 @@ The next version is 8.2.2.
 
 - The `version` parameter of `config/services.yaml`, the `version` global of Twig, says 8.2.1: the 8.2.1 release
   left it at 8.2.0.
+
+### Security
+
+- The floors of the components and bundles touched by the advisories of 2026-12-16 rise to their fixed versions
+  (Symfony 8.2.2, UX Turbo 3.9.1, EasyAdmin 5.11.2), and `composer audit` of the lock file is back to
+  zero.
 
 ## [8.2.1] - 2026-12-11
 

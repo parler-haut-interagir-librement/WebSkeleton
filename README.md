@@ -456,6 +456,23 @@ hooks are the common tasks of [`phil/dev-tools`](https://packagist.org/packages/
 | `castor hooks` | The git hooks: the fast checks on the staged files before each commit. |
 | `castor assets:precompressed` | The assets compiled for prod, each `.js` and `.css` file checked for its `.br`, `.zst` and `.gz` copies. |
 
+### Symfony AI Mate
+
+[Symfony AI Mate](https://symfony.com/doc/current/ai/components/mate.html) gives coding agents (Claude Code, Codex,
+Cursor…) what the application measures, without starting it: the services of the compiled container, the profiles of
+the profiler and the Monolog logs. `symfony/ai-mate` and its Symfony and Monolog extensions are development
+dependencies, in beta, never installed in production.
+
+`vendor/bin/mate tools:list` lists the tools of the enabled extensions, `tools:inspect <tool>` gives the parameters of
+one and `tools:call <tool> --<parameter>=<value>` runs it, such as `vendor/bin/mate tools:call symfony-profiler-list
+--limit=1`; `vendor/bin/mate discover` takes in an extension required or removed since.
+
+`mate/extensions.php` lists the extensions and their skills, copied into `.agents/skills/` and linked from
+`.claude/skills/`; only its `enabled` and `mode` keys are kept when `mate discover` rewrites it, along with the managed
+block of `AGENTS.md`. The Composer plugin `symfony/ai-mate-composer-plugin` runs that discovery after each
+`composer install` or `composer update`. A tool of the project is a public method marked `#[MateTool]` in `mate/src/`
+(namespace `Mate\`). Mate only masks a value by the name of its key: a tool never returns a secret or personal data.
+
 ## Quality gates 🚦
 
 The checks come from [`phil/dev-tools`](https://packagist.org/packages/phil/dev-tools), the shared tooling of PHIL,
