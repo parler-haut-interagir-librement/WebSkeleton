@@ -104,7 +104,7 @@
         "symfony/yaml": "^8.2",
         "twig/extra-bundle": "^3.31",
         "twig/intl-extra": "^3.31",
-        "twig/twig": "^3.31"
+        "twig/twig": "^3.32.1"
     },
     "require-dev": {
         "bamarni/composer-bin-plugin": "^1.9",
