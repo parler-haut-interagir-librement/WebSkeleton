@@ -14,6 +14,7 @@ built on [WebSymfony](https://github.com/parler-haut-interagir-librement/WebSymf
 
 - The floor of `twig/twig` rises to 3.32.1, the version that fixes its latest advisories, CVE-2026-156287 among them,
   and `composer audit` of the lock file is back to zero.
+- `vendor-bin/twig` refuses `nette/php-generator` before 4.2.5 (GHSA-mp5c-9gfw-hcpj), a development tool only.
 
 ## [8.2.2] - 2026-12-18
 
