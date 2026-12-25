@@ -10,6 +10,8 @@ built on [WebSymfony](https://github.com/parler-haut-interagir-librement/WebSymf
 
 ## [Unreleased]
 
+The next version is 8.2.3.
+
 ### Security
 
 - The floor of `twig/twig` rises to 3.32.1, the version that fixes its latest advisories, CVE-2026-156287 among them,
