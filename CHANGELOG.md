@@ -8,6 +8,17 @@ built on [WebSymfony](https://github.com/parler-haut-interagir-librement/WebSymf
 [MicroSymfony](https://github.com/parler-haut-interagir-librement/MicroSymfony), which follows
 [strangebuzz/MicroSymfony](https://github.com/strangebuzz/MicroSymfony).
 
+## [Unreleased]
+
+The next version is 8.2.4.
+
+### Security
+
+- `egulias/email-validator` before 4.0.7 is refused: it carries two high advisories, GHSA-gqww-hx7q-rvqm and
+  GHSA-8fc8-4g95-gg3h, an SMTP command injection among them.
+- The development tools of `vendor-bin/twig` refuse `nette/php-generator` before 4.2.7 (GHSA-gf66-crvh-w4mc, high) and
+  `nette/utils` before 4.1.7.
+
 ## [8.2.3] - 2026-12-26
 
 ### Security
