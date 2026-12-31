@@ -1,7 +1,7 @@
 {
     "require": {
         "php": ">=8.5",
-        "infection/infection": "^0.34"
+        "infection/infection": "^0.35"
     },
     "conflict": {
         "colinodell/json5": "<3.1"
